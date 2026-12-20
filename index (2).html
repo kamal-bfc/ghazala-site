@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بن غزالة | المنيو</title>
+<meta name="description" content="بن غزالة — سادة وشرقي، محوج، تركي، إسبريسو، فرنساوي. أوزان من 50 لـ 250 جم.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="بن غزالة | المنيو">
+<meta property="og:description" content="خمس تحميصات وأربع أوزان من 50 لـ 250 جم.">
+<link rel="icon" href="site-mark.webp">
+<link rel="apple-touch-icon" href="site-mark.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;
+  --surface:#f3f2f0;
+  --surface-2:#eceae7;
+  --ink:#1b1a18;
+  --ink-soft:#4a4642;
+  --muted:#8b857e;
+  --line:#e7e4df;
+  --gold:#b08a4c;
+  --gold-dp:#8a6a33;
+  --roast-light:#c9a273;
+  --roast-mid:#8a5a35;
+  --roast-dark:#33251d;
+  --seg-on:#5a2a22;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;height:56px;display:flex;align-items:center;
+  justify-content:space-between;gap:8px;padding:0 10px;
+  background:#fff;border-bottom:1px solid var(--line);
+}
+.ic{
+  width:40px;height:40px;display:grid;place-items:center;color:#1b1a18;border-radius:10px;
+}
+.ic:active{background:#f2f0ed}
+.ic svg{width:21px;height:21px}
+.brand{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:flex;align-items:center;justify-content:center;
+}
+.brand img{height:33px;width:auto;object-fit:contain}
+.ic-group{display:flex;align-items:center;gap:2px}
+.ic.wa{color:var(--gold-dp)}
+
+/* ---------- search + drawer ---------- */
+.sbar{
+  position:sticky;top:56px;z-index:39;display:flex;align-items:center;gap:9px;
+  padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);
+}
+.sbar[hidden]{display:none}
+.sbar svg{width:18px;height:18px;color:var(--muted);flex:0 0 auto}
+.sbar input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font:inherit;font-size:14px;color:var(--ink);
+}
+.sbar input::placeholder{color:#a9a49c}
+.sx{font-size:15px;color:var(--muted);padding:2px 4px}
+.scrim{position:fixed;inset:0;background:rgba(18,14,11,.45);z-index:60}
+.scrim[hidden]{display:none}
+.drawer{
+  position:fixed;top:0;bottom:0;right:0;width:80%;max-width:330px;z-index:61;
+  background:#fff;transform:translateX(100%);transition:transform .28s ease;
+  display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18);
+}
+.drawer.open{transform:translateX(0)}
+.drawer-h{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border-bottom:1px solid var(--line);
+}
+.drawer-h img{height:30px;width:auto}
+.drawer-nav{padding:8px 0;overflow-y:auto}
+.drawer-nav button{
+  display:block;width:100%;text-align:right;padding:14px 18px;font-size:14.5px;font-weight:600;
+  color:var(--ink);border-bottom:1px solid #f2f0ed;
+}
+.drawer-nav button.on{color:var(--gold-dp)}
+.drawer-f{margin-top:auto;padding:16px 18px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.drawer-f a{display:block;padding:9px 0;font-size:13.5px;color:var(--ink-soft)}
+
+/* ---------- category header ---------- */
+.cathead{position:relative;overflow:hidden;background:#1c1712}
+.cathead img{width:100%;height:224px;object-fit:cover;object-position:50% 45%}
+.cathead-in{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:flex-start;text-align:right;padding:0 18px 14px;
+  background:linear-gradient(0deg,rgba(14,10,8,.94),rgba(14,10,8,.72) 26%,rgba(14,10,8,.12) 58%,transparent 78%);
+}
+.cathead h1{
+  font-family:'Amiri',serif;font-size:30px;color:#fff;line-height:1.25;font-weight:700;
+  text-shadow:0 2px 18px rgba(0,0,0,.45);
+}
+.crumb{margin-top:8px;font-size:11.5px;color:rgba(255,255,255,.82);letter-spacing:.02em}
+.crumb b{font-weight:600;color:#fff}
+
+/* ---------- discover ---------- */
+.discover{padding:26px 0 6px}
+.discover h2{
+  font-family:'Amiri',serif;font-size:26px;font-weight:700;text-align:center;color:var(--gold-dp);
+}
+.tiles{
+  display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;
+  padding:16px 16px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+}
+.tiles::-webkit-scrollbar{display:none}
+.tile{flex:0 0 104px;scroll-snap-align:start;text-align:center;color:var(--ink)}
+.tile-img{
+  width:104px;height:104px;border-radius:10px;overflow:hidden;background:var(--surface);
+  border:1px solid transparent;transition:.25s ease;
+}
+.tile-img img{width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.tile-lbl{margin-top:8px;font-size:12px;font-weight:600;line-height:1.3}
+.tile.on .tile-img{border-color:var(--gold);box-shadow:0 0 0 2px rgba(176,138,76,.18)}
+.tile.on .tile-lbl{color:var(--gold-dp)}
+
+/* ---------- filters ---------- */
+.filters{padding:18px 16px 4px;max-width:1080px;margin:0 auto}
+.fgroup{margin-top:20px}
+.flabel{font-size:13.5px;font-weight:600;color:var(--ink-soft);text-align:center;margin-bottom:10px}
+.frow{display:flex;gap:7px}
+.frow.blocks .fb{
+  flex:1 1 0;padding:14px 4px;border-radius:4px;color:#fff;font-size:13.5px;font-weight:600;
+  line-height:1;text-align:center;opacity:.82;transition:.2s ease;
+}
+.frow.blocks .fb[data-v="فاتح"]{background:var(--roast-light)}
+.frow.blocks .fb[data-v="وسط"]{background:var(--roast-mid)}
+.frow.blocks .fb[data-v="غامق"]{background:var(--roast-dark)}
+.frow.blocks .fb.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold)}
+.seg{
+  display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px;background:#fff;
+}
+.seg .fb{
+  flex:1 1 0;padding:11px 6px;border-radius:999px;font-size:13px;font-weight:600;
+  color:var(--muted);text-align:center;line-height:1;transition:.2s ease;
+}
+.seg .fb.on{background:var(--seg-on);color:#fff}
+.seg.gold .fb.on{background:var(--gold);color:#fff}
+.fstatus{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:16px;font-size:12px;color:var(--muted);
+}
+.fclear{
+  font-size:11.5px;font-weight:600;color:var(--gold-dp);border:1px solid rgba(176,138,76,.4);
+  border-radius:999px;padding:5px 12px;background:#fff;
+}
+.fclear[hidden]{display:none}
+
+/* ---------- grid ---------- */
+.grid-wrap{max-width:1080px;margin:0 auto;padding:6px 16px 40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:14px}
+@media (min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1020px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+.card{position:relative}
+.shot{
+  position:relative;border-radius:8px;overflow:hidden;background:var(--surface);
+  aspect-ratio:1/1;
+}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;transition:transform .5s ease}
+.card:hover .shot img{transform:scale(1.03)}
+.order{
+  position:absolute;left:8px;bottom:8px;width:36px;height:36px;border-radius:50%;
+  background:#1b1a18;color:#fff;display:grid;place-items:center;
+  box-shadow:0 3px 10px rgba(0,0,0,.22);
+}
+.order svg{width:17px;height:17px}
+.order[disabled]{background:#1b1a18;opacity:.45;cursor:default}
+.name{margin-top:10px;font-size:14px;font-weight:700;text-align:center;line-height:1.35}
+.origin{margin-top:3px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5}
+.price{margin-top:6px;text-align:center;font-size:15px;font-weight:700;letter-spacing:.01em}
+.price b{font-size:17px;font-weight:800}
+.chips{display:flex;gap:4px;justify-content:center;margin-top:9px}
+.cb{
+  flex:1 1 0;padding:6px 0;border-radius:4px;border:1px solid var(--line);background:#fff;
+  font-size:10px;font-weight:600;color:var(--ink-soft);line-height:1;text-align:center;
+  transition:.2s ease;white-space:nowrap;
+}
+.cb.on{background:#1b1a18;border-color:#1b1a18;color:#fff}
+.empty{
+  grid-column:1/-1;padding:34px 18px;border:1px dashed var(--line);border-radius:10px;
+  text-align:center;color:var(--muted);font-size:13px;
+}
+.empty .fclear{margin-top:12px}
+
+/* ---------- about ---------- */
+.about{padding:34px 20px;background:var(--surface);text-align:center}
+.about-in{max-width:620px;margin:0 auto}
+.about h2{font-family:'Amiri',serif;font-size:24px;margin-bottom:12px}
+.about p{font-size:13.5px;color:var(--ink-soft);line-height:1.9;margin-bottom:10px}
+.slot{
+  display:inline-block;padding:3px 11px;border-radius:6px;border:1px dashed rgba(176,138,76,.55);
+  color:var(--gold-dp);font-size:11.5px;
+}
+
+/* ---------- footer ---------- */
+.foot{background:#26221f;color:#efeae3;padding:34px 20px calc(30px + env(safe-area-inset-bottom))}
+.foot-in{max-width:620px;margin:0 auto;text-align:center}
+.foot-logo{height:54px;margin:0 auto 14px;width:auto;filter:brightness(0) invert(1) sepia(1) saturate(2.4) hue-rotate(2deg) brightness(.92)}
+.foot-tag{font-size:12.5px;color:rgba(239,234,227,.72);line-height:1.8;max-width:420px;margin:0 auto}
+.acc{margin-top:22px;border-top:1px solid rgba(255,255,255,.10)}
+.acc-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:15px 2px;border-bottom:1px solid rgba(255,255,255,.10);
+  font-size:13.5px;font-weight:600;color:#efeae3;
+}
+.acc-row svg{width:16px;height:16px;opacity:.6;transition:.25s ease}
+.acc-row.open svg{transform:rotate(180deg)}
+.acc-body{padding:2px 2px 14px;border-bottom:1px solid rgba(255,255,255,.10);display:none}
+.acc-body.show{display:block}
+.acc-body p{font-size:12.5px;color:rgba(239,234,227,.72);line-height:1.9}
+.foot-contact{margin-top:24px}
+.foot-k{font-size:11px;letter-spacing:.2em;color:rgba(239,234,227,.55)}
+.big-num{
+  display:inline-block;margin-top:10px;padding:7px 20px;border-radius:10px;
+  border:1px dashed rgba(232,205,154,.45);color:rgba(232,205,154,.85);
+  font-size:14px;font-weight:600;
+}
+.foot-line{margin-top:11px;font-size:12.5px;color:rgba(239,234,227,.75)}
+.wa{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  width:100%;max-width:320px;margin:20px auto 0;padding:13px 16px;border-radius:10px;
+  border:1px solid rgba(232,205,154,.4);color:#f0e2c4;font-weight:700;font-size:14px;
+  background:rgba(232,205,154,.08);
+}
+.wa small{font-size:10px;font-weight:500;color:rgba(239,234,227,.6)}
+.wa[disabled]{opacity:.85;cursor:default}
+.socials{display:flex;gap:11px;justify-content:center;margin-top:24px}
+.soc{
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+  display:grid;place-items:center;color:rgba(255,255,255,.55);
+}
+.soc svg{width:18px;height:18px}
+.soc-cap{margin-top:10px;font-size:10px;color:rgba(239,234,227,.45)}
+.copy{margin-top:24px;font-size:11px;color:rgba(239,234,227,.5);letter-spacing:.06em}
+.fnote{margin-top:8px;font-size:9.5px;color:rgba(239,234,227,.38);line-height:1.7}
+</style>
+</head>
+<body id="top">
+
+<!-- top bar -->
+<header class="topbar">
+  <button class="ic" type="button" id="hbtn" aria-label="القائمة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="#top" aria-label="بن غزالة"><img src="site-logo.webp" alt="بن غزالة"></a>
+  <div class="ic-group">
+    <button class="ic" type="button" id="sbtn" aria-label="بحث">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
+    </button>
+    <button class="ic wa" type="button" aria-label="اطلب على واتساب — الرقم لسه مش مضاف" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M20.2 11.8a8.1 8.1 0 0 1-11.9 7.2L4.2 20.2l1.2-3.9a8.1 8.1 0 1 1 14.8-4.5Z"/><path d="M9.4 9.2c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .6.5l.6 1.4c.1.2 0 .4-.1.5l-.5.6c-.1.2-.2.3 0 .6.3.5.7 1 1.2 1.4.5.4 1 .6 1.2.7.2.1.4 0 .5-.1l.6-.7c.2-.2.3-.2.5-.1l1.4.7c.2.1.4.2.4.4 0 .2 0 1-.5 1.4-.4.4-1 .6-1.7.5-.7-.1-1.6-.5-2.6-1.3-.9-.8-1.5-1.7-1.7-2.3-.2-.6-.2-1.2 0-1.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- search bar -->
+<div class="sbar" id="sbar" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
+  <input id="sinput" type="search" placeholder="دوّر على صنف أو تحميص…" autocomplete="off">
+  <button class="sx" type="button" id="sclose" aria-label="إغلاق البحث">✕</button>
+</div>
+
+<!-- drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-h">
+    <img src="site-logo.webp" alt="بن غزالة">
+    <button class="ic" type="button" id="dclose" aria-label="إغلاق">✕</button>
+  </div>
+  <nav class="drawer-nav" id="dnav">
+    <button type="button" data-cat="">كل الأصناف</button>
+  </nav>
+  <div class="drawer-f">
+    <a href="#about">عن غزالة</a>
+    <a href="#contact">اتصل بنا</a>
+  </div>
+</aside>
+
+<!-- category header -->
+<section class="cathead">
+  <img src="site-header.jpg" alt="">
+  <div class="cathead-in">
+    <h1>بن غزالة</h1>
+    <p class="crumb">الرئيسية ‹ المنيو ‹ <b>بن غزالة</b></p>
+  </div>
+</section>
+
+<!-- discover -->
+<section class="discover">
+  <h2>اكتشف المزيد</h2>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<!-- filters -->
+<section class="filters">
+  <div class="fgroup">
+    <p class="flabel">اختار درجة التحميص</p>
+    <div class="frow blocks" data-key="roast">
+      <button class="fb" data-v="فاتح" type="button">فاتح</button>
+      <button class="fb" data-v="وسط" type="button">وسط</button>
+      <button class="fb" data-v="غامق" type="button">غامق</button>
+    </div>
+  </div>
+  <div class="fgroup">
+    <p class="flabel">اختار تفضيلك للحبهان</p>
+    <div class="frow seg" data-key="card">
+      <button class="fb" data-v="plain" type="button">سادة</button>
+      <button class="fb" data-v="card" type="button">بالحبهان</button>
+    </div>
+  </div>
+  <div class="fgroup">
+    <p class="flabel">اختار الوزن</p>
+    <div class="frow seg gold" data-key="weight">
+      <button class="fb on" data-v="0" type="button">50 جم</button>
+      <button class="fb" data-v="1" type="button">100 جم</button>
+      <button class="fb" data-v="2" type="button">200 جم</button>
+      <button class="fb" data-v="3" type="button">250 جم</button>
+    </div>
+  </div>
+  <div class="fstatus">
+    <span id="fcount">12 صنف</span>
+    <button class="fclear" id="fclear" type="button" hidden>مسح الفلاتر</button>
+  </div>
+</section>
+
+<!-- grid -->
+<div class="grid-wrap">
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- about -->
+<section class="about" id="about">
+  <div class="about-in">
+    <h2>عن غزالة</h2>
+    <p>غزالة بن. خمس تحميصات وطرق تحضير مختلفة — سادة وشرقي، محوج، تركي، إسبريسو، وفرنساوي — كل واحد ليه مقاس كيس يناسبه: 50 جم للتجربة والاستعمال اليومي، ولحد 250 جم للبيت أو للمحل.</p>
+    <p><span class="slot">سطر عن غزالة — يُضاف</span></p>
+  </div>
+</section>
+
+<!-- footer -->
+<footer class="foot" id="contact">
+  <div class="foot-in">
+    <img class="foot-logo" src="site-mark.webp" alt="غزالة">
+    <p class="foot-tag">بن بأوزان على مزاجك — خمس تحميصات، أربع أوزان، من 50 لـ 250 جم.</p>
+
+    <div class="acc">
+      <div class="acc-row open" data-acc="store">المتجر
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="acc-body show" data-body="store">
+        <p>سادة وشرقي · محوج · تركي · إسبريسو · فرنساوي — 12 صنف، أربع أوزان.</p>
+      </div>
+      <div class="acc-row" data-acc="policy">السياسات
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="acc-body" data-body="policy">
+        <p>سياسة الاستبدال والتوصيل — <span class="slot">تُضاف</span></p>
+      </div>
+      <div class="acc-row" data-acc="contact">اتصل بنا
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="acc-body" data-body="contact">
+        <p>واتساب · العنوان · المواعيد — تحت.</p>
+      </div>
+    </div>
+
+    <div class="foot-contact">
+      <p class="foot-k">للطلب</p>
+      <p class="big-num">رقم الواتساب — يُضاف</p>
+      <p class="foot-line"><span class="slot">الإيميل — يُضاف</span></p>
+      <p class="foot-line"><span class="slot">العنوان — يُضاف</span></p>
+      <p class="foot-line"><span class="slot">المواعيد — تُضاف</span></p>
+
+      <button class="wa" type="button" disabled>
+        اطلب على واتساب
+        <small>الرقم لسه مش مضاف</small>
+      </button>
+
+      <div class="socials">
+        <span class="soc" title="إنستجرام — يُضاف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="4" width="16" height="16" rx="4.6"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.7" cy="7.3" r="1" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span class="soc" title="فيسبوك — يُضاف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M14.6 8.6h2.1V5.7h-2.6c-2.2 0-3.5 1.4-3.5 3.6v1.6H8.5v3h2.1V21h3.2v-7.1h2.3l.4-3h-2.7V9.7c0-.8.3-1.1 1.1-1.1Z"/></svg>
+        </span>
+        <span class="soc" title="تيك توك — يُضاف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M14.9 4.6c.4 2 1.6 3.1 3.6 3.3v2.7c-1.3 0-2.5-.4-3.5-1.1v5.8c0 2.6-1.9 4.4-4.4 4.4s-4.3-1.8-4.3-4.3 1.9-4.3 4.3-4.3c.3 0 .6 0 .9.1v2.8c-.3-.1-.6-.2-.9-.2-1 0-1.7.7-1.7 1.6s.7 1.7 1.7 1.7 1.7-.7 1.7-1.7V4.6h2.6Z"/></svg>
+        </span>
+        <span class="soc" title="واتساب — يُضاف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20.2 11.8a8.1 8.1 0 0 1-11.9 7.2L4.2 20.2l1.2-3.9a8.1 8.1 0 1 1 14.8-4.5Z"/><path d="M9.4 9.2c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .6.5l.6 1.4c.1.2 0 .4-.1.5l-.5.6c-.1.2-.2.3 0 .6.3.5.7 1 1.2 1.4.5.4 1 .6 1.2.7.2.1.4 0 .5-.1l.6-.7c.2-.2.3-.2.5-.1l1.4.7c.2.1.4.2.4.4 0 .2 0 1-.5 1.4-.4.4-1 .6-1.7.5-.7-.1-1.6-.5-2.6-1.3-.9-.8-1.5-1.7-1.7-2.3-.2-.6-.2-1.2 0-1.6Z"/></svg>
+        </span>
+      </div>
+      <p class="soc-cap">حسابات التواصل — تُضاف قبل النشر</p>
+    </div>
+
+    <p class="copy">© 2026 غزالة</p>
+    <p class="fnote">نسخة أولى للمراجعة · الأسعار وبيانات التواصل مؤقتة لحد ما تتأكد</p>
+  </div>
+</footer>
+
+<script>
+/* ---- رقم الواتساب: سيبه فاضي لحد ما يدينا الرقم ---- */
+const WA = '';
+
+const W = [50,100,200,250];
+const GROUPS = [
+  {id:'saada',   name:'سادة وشرقي', shot:'site-bag-black.jpg'},
+  {id:'mhawag',  name:'محوج',       shot:'site-bag-red.jpg'},
+  {id:'turki',   name:'تركي',       shot:'site-bag-gold.jpg'},
+  {id:'espresso',name:'إسبريسو',    shot:'site-bag-black.jpg'},
+  {id:'french',  name:'فرنساوي',    shot:'site-bag-white.jpg'}
+];
+const P = [
+  {g:'saada', n:'سبسيال سادة', o:'أرابيكا 100%', roast:'وسط', card:false, p:[35,70,140,175], img:'site-bag-black.jpg'},
+  {g:'saada', n:'ميلانج سادة', o:'أرابيكا جبلي', roast:'غامق', card:false, p:[38,76,152,190], img:'site-bag-red.jpg'},
+  {g:'saada', n:'سادة فاتح', o:'أرابيكا 100%', roast:'فاتح', card:false, p:[44,87.5,175,219], img:'site-bag-white.jpg'},
+  {g:'saada', n:'شرقي سادة فاتح', o:'أرابيكا وروبوستا', roast:'فاتح', card:false, p:[50.5,101,202,252.5], img:'site-bag-gold.jpg'},
+  {g:'saada', n:'شرقي سادة وسط', o:'أرابيكا وروبوستا', roast:'وسط', card:false, p:[50.5,101,202,252.5], img:'site-bag-black.jpg'},
+  {g:'mhawag',n:'شرقي فاتح محوج', o:'أرابيكا وروبوستا · حبهان', roast:'فاتح', card:true, p:[64,128,255.5,319.5], img:'site-bag-red.jpg'},
+  {g:'mhawag',n:'شرقي وسط محوج', o:'أرابيكا وروبوستا · حبهان', roast:'وسط', card:true, p:[64,128,255.5,319.5], img:'site-bag-gold.jpg'},
+  {g:'turki', n:'تركي فاتح مع هيل', o:'أرابيكا وروبوستا · هيل', roast:'فاتح', card:true, p:[55,110,220.5,275.5], img:'site-bag-gold.jpg'},
+  {g:'espresso',n:'إسبريسو كلاسيكية', o:'أرابيكا 100%', roast:'وسط', card:false, p:[63.5,127,254,317.5], img:'site-bag-black.jpg'},
+  {g:'espresso',n:'إسبريسو لونجو', o:'أرابيكا 100%', roast:'غامق', card:false, p:[63.5,127,254,317.5], img:'site-bag-red.jpg'},
+  {g:'espresso',n:'إسبريسو أوتنتيكا', o:'أرابيكا 100%', roast:'وسط', card:false, p:[63.5,127,254,317.5], img:'site-bag-white.jpg'},
+  {g:'french',n:'فرنساوي', o:'أرابيكا وروبوستا', roast:'غامق', card:false, p:[60,120,240,300], img:'site-bag-white.jpg'}
+];
+
+const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/,''));
+const state = {cat:null, roast:null, card:null, w:0, q:''};
+
+/* tiles */
+document.getElementById('tiles').innerHTML = GROUPS.map(g=>
+  `<button class="tile" type="button" data-cat="${g.id}">
+     <span class="tile-img"><img src="${g.shot}" alt="${g.name}" loading="lazy"></span>
+     <span class="tile-lbl">${g.name}</span>
+   </button>`).join('');
+
+const grid = document.getElementById('grid');
+const fcount = document.getElementById('fcount');
+const fclear = document.getElementById('fclear');
+
+const norm = t => (t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+
+const matches = p =>
+  (!state.q || norm(p.n).includes(state.q) || norm(p.o).includes(state.q)) &&
+  (!state.cat || p.g === state.cat) &&
+  (!state.roast || p.roast === state.roast) &&
+  (state.card === null || (state.card === 'card' ? p.card : !p.card));
+
+function waLink(p, w){
+  const msg = `عايز أطلب: ${p.n} — ${w} جم`;
+  return `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+}
+
+function card(p){
+  const chips = W.map((w,i)=>
+    `<button class="cb${i===state.w?' on':''}" data-i="${i}" type="button" aria-label="${w} جم">${w} جم</button>`).join('');
+  const label = `اطلب ${p.n} ${W[state.w]} جم على واتساب`;
+  const btn = WA
+    ? `<a class="order" href="${waLink(p, W[state.w])}" target="_blank" rel="noopener" aria-label="${label}">${WAICON}</a>`
+    : `<button class="order" type="button" disabled aria-label="الرقم لسه مش مضاف">${WAICON}</button>`;
+  return `<article class="card" data-n="${p.n}">
+    <div class="shot">
+      <img src="${p.img}" alt="كيس ${p.n}" loading="lazy">
+      ${btn}
+    </div>
+    <h3 class="name">${p.n}</h3>
+    <p class="origin">${p.o} — ${W[state.w]} جم</p>
+    <p class="price"><b>${fmt(p.p[state.w])}</b> ج.م</p>
+    <div class="chips">${chips}</div>
+  </article>`;
+}
+const WAICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20.2 11.8a8.1 8.1 0 0 1-11.9 7.2L4.2 20.2l1.2-3.9a8.1 8.1 0 1 1 14.8-4.5Z"/><path d="M9.4 9.2c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .6.5l.6 1.4c.1.2 0 .4-.1.5l-.5.6c-.1.2-.2.3 0 .6.3.5.7 1 1.2 1.4.5.4 1 .6 1.2.7.2.1.4 0 .5-.1l.6-.7c.2-.2.3-.2.5-.1l1.4.7c.2.1.4.2.4.4 0 .2 0 1-.5 1.4-.4.4-1 .6-1.7.5-.7-.1-1.6-.5-2.6-1.3-.9-.8-1.5-1.7-1.7-2.3-.2-.6-.2-1.2 0-1.6Z"/></svg>';
+
+function render(){
+  const items = P.filter(matches);
+  grid.innerHTML = items.length
+    ? items.map(card).join('')
+    : `<div class="empty">مفيش صنف بالفلاتر دي.<br><button class="fclear" type="button" data-clear="1">مسح الفلاتر</button></div>`;
+  const n = items.length;
+  fcount.textContent = n === 1 ? 'صنف واحد' : n === 2 ? 'صنفين' : `${n} أصناف`;
+  fclear.hidden = !(state.cat || state.roast || state.card !== null || state.q);
+  document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on', t.dataset.cat === state.cat));
+  document.querySelectorAll('#dnav button').forEach(b=>b.classList.toggle('on', (b.dataset.cat||null) === state.cat));
+}
+
+/* tiles filter */
+document.getElementById('tiles').addEventListener('click', e=>{
+  const t = e.target.closest('.tile'); if(!t) return;
+  state.cat = state.cat === t.dataset.cat ? null : t.dataset.cat;
+  render();
+  document.querySelector('.filters').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* filter rows */
+document.querySelectorAll('.frow').forEach(row=>{
+  row.addEventListener('click', e=>{
+    const b = e.target.closest('.fb'); if(!b) return;
+    const key = row.dataset.key;
+    if(key === 'weight'){
+      state.w = +b.dataset.v;
+      row.querySelectorAll('.fb').forEach(x=>x.classList.toggle('on', x===b));
+      render(); return;
+    }
+    const on = b.classList.contains('on');
+    row.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));
+    if(!on) b.classList.add('on');
+    if(key === 'roast') state.roast = on ? null : b.dataset.v;
+    if(key === 'card')  state.card  = on ? null : b.dataset.v;
+    render();
+  });
+});
+
+/* per-card weight */
+grid.addEventListener('click', e=>{
+  if(e.target.closest('[data-clear]')){
+    state.cat = null; state.roast = null; state.card = null; state.q = '';
+    document.querySelectorAll('.frow[data-key="roast"] .fb, .frow[data-key="card"] .fb').forEach(b=>b.classList.remove('on'));
+    render(); return;
+  }
+  const b = e.target.closest('.cb'); if(!b) return;
+  const art = b.closest('.card');
+  const item = P.find(x=>x.n === art.dataset.n);
+  const i = +b.dataset.i;
+  art.querySelectorAll('.cb').forEach(x=>x.classList.toggle('on', x===b));
+  art.querySelector('.price b').textContent = fmt(item.p[i]);
+  art.querySelector('.origin').textContent = `${item.o} — ${W[i]} جم`;
+  const ord = art.querySelector('.order');
+  if(WA && ord.tagName === 'A') ord.href = waLink(item, W[i]);
+});
+
+fclear.addEventListener('click', ()=>{
+  state.cat = null; state.roast = null; state.card = null; state.q = '';
+  document.querySelectorAll('.frow[data-key="roast"] .fb, .frow[data-key="card"] .fb').forEach(b=>b.classList.remove('on'));
+  render();
+});
+
+/* footer accordion */
+document.querySelectorAll('.acc-row').forEach(r=>{
+  r.addEventListener('click', ()=>{
+    const open = r.classList.toggle('open');
+    const body = document.querySelector(`[data-body="${r.dataset.acc}"]`);
+    if(body) body.classList.toggle('show', open);
+  });
+});
+
+/* search */
+const sbar = document.getElementById('sbar');
+const sinput = document.getElementById('sinput');
+document.getElementById('sbtn').addEventListener('click', ()=>{
+  sbar.hidden = !sbar.hidden;
+  if(!sbar.hidden) sinput.focus();
+  else { sinput.value=''; state.q=''; render(); }
+});
+document.getElementById('sclose').addEventListener('click', ()=>{
+  sbar.hidden = true; sinput.value=''; state.q=''; render();
+});
+sinput.addEventListener('input', ()=>{
+  state.q = norm(sinput.value.trim());
+  render();
+});
+
+/* drawer */
+document.getElementById('dnav').insertAdjacentHTML('beforeend',
+  GROUPS.map(g=>`<button type="button" data-cat="${g.id}">${g.name}</button>`).join(''));
+const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
+function setDrawer(open){
+  drawer.classList.toggle('open', open);
+  drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+  scrim.hidden = !open;
+}
+document.getElementById('hbtn').addEventListener('click', ()=>setDrawer(true));
+document.getElementById('dclose').addEventListener('click', ()=>setDrawer(false));
+scrim.addEventListener('click', ()=>setDrawer(false));
+document.getElementById('dnav').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  state.cat = b.dataset.cat || null;
+  setDrawer(false); render();
+  document.querySelector('.filters').scrollIntoView({behavior:'smooth', block:'start'});
+});
+drawer.querySelectorAll('.drawer-f a').forEach(a=>a.addEventListener('click', ()=>setDrawer(false)));
+
+render();
+</script>
+</body>
+</html>
