@@ -253,6 +253,77 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .soc-cap{margin-top:10px;font-size:10px;color:rgba(239,234,227,.45)}
 .copy{margin-top:24px;font-size:11px;color:rgba(239,234,227,.5);letter-spacing:.06em}
 .fnote{margin-top:8px;font-size:9.5px;color:rgba(239,234,227,.38);line-height:1.7}
+
+/* ---------- cart ---------- */
+.cbar{
+  position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 14px;border-radius:12px;background:#1b1a18;color:#f3ead9;
+  box-shadow:0 8px 26px rgba(0,0,0,.3);
+}
+.cbar.on{display:flex}
+.cbar-l{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.cbar-l b{font-size:14px}
+.cbar-l span{font-size:11px;color:rgba(243,234,217,.7)}
+.cbar-b{background:var(--gold);color:#fff;font-weight:700;font-size:13px;padding:9px 16px;border-radius:9px}
+.shwrap{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end}
+.shwrap[hidden]{display:none}
+.shbd{position:absolute;inset:0;background:rgba(16,12,9,.5)}
+.sh{
+  position:relative;width:100%;max-height:92vh;background:#fff;border-radius:16px 16px 0 0;
+  display:flex;flex-direction:column;animation:up .22s ease;
+}
+@keyframes up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+.sh-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sh-h b{font-size:15px}
+.sh-x{font-size:17px;color:var(--muted);padding:2px 6px}
+.sh-b{padding:14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sh-f{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+.ci{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f3f1ee}
+.ci:last-child{border-bottom:0}
+.ci-i{flex:1;min-width:0}
+.ci-i b{display:block;font-size:13.5px}
+.ci-i span{font-size:11.5px;color:var(--muted)}
+.ci-q{display:flex;align-items:center;gap:8px}
+.ci-q button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);font-size:15px;line-height:1;display:grid;place-items:center}
+.ci-q b{font-size:13px;min-width:14px;text-align:center}
+.ci-p{font-size:13px;font-weight:700;min-width:52px;text-align:left}
+.tot{display:flex;justify-content:space-between;font-size:14px;padding:6px 0}
+.tot.big{font-size:16px;font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.tot.disc{color:#1d7a3e}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
+.fld input,.fld textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px;
+  background:#fff;color:var(--ink);
+}
+.fld textarea{min-height:64px;resize:vertical}
+.fld input:focus,.fld textarea:focus{outline:2px solid rgba(176,138,76,.35);border-color:var(--gold)}
+.coderow{display:flex;gap:7px}
+.coderow input{flex:1}
+.coderow button{padding:0 14px;border-radius:9px;border:1px solid var(--gold);color:var(--gold-dp);font-weight:700;font-size:13px}
+.btn{
+  width:100%;padding:14px;border-radius:11px;background:#1b1a18;color:#fff;font-weight:800;font-size:15px;
+}
+.btn[disabled]{opacity:.6}
+.btn.gold{background:var(--gold)}
+.err{background:#fdecec;color:#9b1c1c;border-radius:9px;padding:10px 12px;font-size:12.5px;margin-bottom:10px;line-height:1.6}
+.err[hidden]{display:none}
+.ok-ico{width:56px;height:56px;border-radius:50%;background:rgba(176,138,76,.12);color:var(--gold-dp);display:grid;place-items:center;margin:0 auto 12px}
+.ok-ico svg{width:28px;height:28px}
+.ok-h{text-align:center;font-size:17px;font-weight:800;margin-bottom:6px}
+.ok-p{text-align:center;font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:14px}
+.ok-code{
+  text-align:center;font-size:20px;font-weight:800;letter-spacing:.08em;color:var(--gold-dp);
+  border:1px dashed rgba(176,138,76,.5);border-radius:10px;padding:10px;margin-bottom:14px;
+}
+.toast{
+  position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:80;
+  background:#1b1a18;color:#f3ead9;font-size:12.5px;padding:9px 16px;border-radius:999px;
+  opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.toast.on{opacity:1}
+.order.sold{background:#8b8680;font-size:10px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
 </style>
 </head>
 <body id="top">
@@ -418,6 +489,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   </div>
 </footer>
 
+
+<!-- cart bar + sheets -->
+<div class="cbar" id="cbar">
+  <div class="cbar-l"><b id="cbarN">0 صنف</b><span id="cbarT">0 ج.م</span></div>
+  <button class="cbar-b" type="button" id="cbarGo">اعرض السلة</button>
+</div>
+
+<div class="shwrap" id="shwrap" hidden>
+  <div class="shbd" id="shbd"></div>
+  <div class="sh">
+    <div class="sh-h"><b id="shTitle"></b><button class="sh-x" type="button" id="shX" aria-label="إغلاق">✕</button></div>
+    <div class="sh-b" id="shBody"></div>
+    <div class="sh-f" id="shFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="gz-db.js"></script>
 <script>
 /* ---- رقم الواتساب: سيبه فاضي لحد ما يدينا الرقم ---- */
 const WA = '';
@@ -430,7 +519,7 @@ const GROUPS = [
   {id:'espresso',name:'إسبريسو',    shot:'site-bag-black.jpg'},
   {id:'french',  name:'فرنساوي',    shot:'site-bag-white.jpg'}
 ];
-const P = [
+const P_BUILTIN = [
   {g:'saada', n:'سبسيال سادة', o:'أرابيكا 100%', roast:'وسط', card:false, p:[35,70,140,175], img:'site-bag-black.jpg'},
   {g:'saada', n:'ميلانج سادة', o:'أرابيكا جبلي', roast:'غامق', card:false, p:[38,76,152,190], img:'site-bag-red.jpg'},
   {g:'saada', n:'سادة فاتح', o:'أرابيكا 100%', roast:'فاتح', card:false, p:[44,87.5,175,219], img:'site-bag-white.jpg'},
@@ -445,6 +534,7 @@ const P = [
   {g:'french',n:'فرنساوي', o:'أرابيكا وروبوستا', roast:'غامق', card:false, p:[60,120,240,300], img:'site-bag-white.jpg'}
 ];
 
+let P = P_BUILTIN.slice();
 const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/,''));
 const state = {cat:null, roast:null, card:null, w:0, q:''};
 
@@ -475,10 +565,10 @@ function waLink(p, w){
 function card(p){
   const chips = W.map((w,i)=>
     `<button class="cb${i===state.w?' on':''}" data-i="${i}" type="button" aria-label="${w} جم">${w} جم</button>`).join('');
-  const label = `اطلب ${p.n} ${W[state.w]} جم على واتساب`;
-  const btn = WA
-    ? `<a class="order" href="${waLink(p, W[state.w])}" target="_blank" rel="noopener" aria-label="${label}">${WAICON}</a>`
-    : `<button class="order" type="button" disabled aria-label="الرقم لسه مش مضاف">${WAICON}</button>`;
+  const label = `ضيف ${p.n} ${W[state.w]} جم للسلة`;
+  const btn = p.sold
+    ? `<span class="order sold" aria-label="خلص">خلص</span>`
+    : `<button class="order" type="button" data-add="1" data-n="${p.n}" aria-label="${label}">${CARTICON}</button>`;
   return `<article class="card" data-n="${p.n}">
     <div class="shot">
       <img src="${p.img}" alt="كيس ${p.n}" loading="lazy">
@@ -486,7 +576,7 @@ function card(p){
     </div>
     <h3 class="name">${p.n}</h3>
     <p class="origin">${p.o} — ${W[state.w]} جم</p>
-    <p class="price"><b>${fmt(p.p[state.w])}</b> ج.م</p>
+    <p class="price"><b>${p.p[state.w]==null?'—':fmt(p.p[state.w])}</b> ج.م</p>
     <div class="chips">${chips}</div>
   </article>`;
 }
@@ -600,7 +690,237 @@ document.getElementById('dnav').addEventListener('click', e=>{
 });
 drawer.querySelectorAll('.drawer-f a').forEach(a=>a.addEventListener('click', ()=>setDrawer(false)));
 
+
+/* ---------- cart ---------- */
+const CARTICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z"/><path d="M9.2 7a2.8 2.8 0 0 1 5.6 0"/></svg>';
+const CART_KEY = 'gz_cart';
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch(e){ cart = []; }
+let appliedCode = null;
+
+const money = v => (Math.round(Number(v) * 100) / 100);
+const show = v => { const n = money(v); return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/,''); };
+
+function saveCart(){
+  try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch(e){}
+  paintBar();
+}
+function cartCount(){ return cart.reduce((a,i)=>a+i.qty,0); }
+function cartSub(){ return money(cart.reduce((a,i)=>a+i.qty*i.price,0)); }
+function cartDisc(){ return appliedCode ? money(cartSub()*appliedCode.discount_pct/100) : 0; }
+function cartTotal(){ const t = money(cartSub()-cartDisc()); return t < 0 ? 0 : t; }
+
+function paintBar(){
+  const bar = document.getElementById('cbar');
+  const n = cartCount();
+  bar.classList.toggle('on', n > 0);
+  document.getElementById('cbarN').textContent = n === 1 ? 'صنف واحد' : (n === 2 ? 'صنفين' : n + ' أصناف');
+  document.getElementById('cbarT').textContent = show(cartTotal()) + ' ج.م';
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 1600);
+}
+
+function addToCart(p, wi){
+  const price = p.p[wi];
+  if (price == null) { toast('الوزن ده مش متاح'); return; }
+  const w = W[wi], key = p.n + '|' + w;
+  const it = cart.find(x=>x.key===key);
+  if (it) it.qty++; else cart.push({key, n:p.n, w, price:Number(price), qty:1});
+  appliedCode = null;
+  saveCart();
+  toast('اتضاف للسلة');
+}
+
+/* ---------- sheet ---------- */
+const shwrap = document.getElementById('shwrap');
+const shTitle = document.getElementById('shTitle');
+const shBody  = document.getElementById('shBody');
+const shFoot  = document.getElementById('shFoot');
+function openSheet(title, body, foot){
+  shTitle.textContent = title; shBody.innerHTML = body; shFoot.innerHTML = foot || '';
+  shwrap.hidden = false; document.body.style.overflow = 'hidden';
+}
+function closeSheet(){ shwrap.hidden = true; shBody.innerHTML=''; shFoot.innerHTML=''; document.body.style.overflow=''; }
+document.getElementById('shX').addEventListener('click', closeSheet);
+document.getElementById('shbd').addEventListener('click', closeSheet);
+
+/* ---------- cart view ---------- */
+function cartView(){
+  if (!cart.length){ openSheet('السلة', '<p style="text-align:center;color:#8b8680;font-size:13px;padding:20px 0">السلة فاضية</p>'); return; }
+  const rows = cart.map((i,ix)=>`
+    <div class="ci">
+      <div class="ci-i"><b>${i.n}</b><span>${i.w} جم · ${show(i.price)} ج.م</span></div>
+      <div class="ci-q">
+        <button type="button" data-q="-" data-ix="${ix}" aria-label="قلل">−</button>
+        <b>${i.qty}</b>
+        <button type="button" data-q="+" data-ix="${ix}" aria-label="زود">+</button>
+      </div>
+      <div class="ci-p">${show(i.price*i.qty)}</div>
+    </div>`).join('');
+  openSheet('السلة', rows + `
+    <div class="tot" style="margin-top:10px"><span>الإجمالي</span><b>${show(cartSub())} ج.م</b></div>`,
+    `<button class="btn gold" type="button" id="toCheckout">كمّل الطلب</button>`);
+}
+
+/* ---------- checkout view ---------- */
+function checkoutView(){
+  if (!cart.length){ cartView(); return; }
+  const disc = appliedCode ? `
+    <div class="tot disc"><span>خصم ${appliedCode.discount_pct}% (${appliedCode.person})</span><b>−${show(cartDisc())} ج.م</b></div>` : '';
+  const body = `
+    <div class="err" id="ckErr" hidden></div>
+    <div class="fld"><label>الاسم</label><input id="ckName" type="text" autocomplete="name" placeholder="اسمك"></div>
+    <div class="fld"><label>رقم الموبايل</label><input id="ckPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+    <div class="fld"><label>العنوان</label><textarea id="ckAddr" placeholder="المحافظة، المنطقة، الشارع، رقم العمارة"></textarea></div>
+    <div class="fld"><label>ملاحظات (اختياري)</label><input id="ckNote" type="text" placeholder="أي حاجة تحب تقولها"></div>
+    <div class="fld"><label>كود خصم (اختياري)</label>
+      <div class="coderow"><input id="ckCode" type="text" placeholder="اكتب الكود" value="${appliedCode?appliedCode.code:''}">
+      <button type="button" id="ckApply">تطبيق</button></div>
+    </div>
+    <div class="tot"><span>الإجمالي قبل الخصم</span><b>${show(cartSub())} ج.م</b></div>
+    ${disc}
+    <div class="tot big"><span>المطلوب دفعه</span><b>${show(cartTotal())} ج.م</b></div>
+    <p style="font-size:11px;color:#8b8680;margin-top:8px">الدفع كاش عند الاستلام. هنكلمك على الرقم اللي فوق لتأكيد الطلب.</p>`;
+  openSheet('إتمام الطلب', body, `<button class="btn" type="button" id="ckSend">تأكيد الطلب</button>`);
+}
+
+function doneView(o){
+  openSheet('تم الطلب', `
+    <div class="ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></div>
+    <p class="ok-h">وصلنا طلبك</p>
+    <p class="ok-p">رقم الطلب</p>
+    <div class="ok-code">${o.o_code}</div>
+    <div class="tot"><span>الإجمالي</span><b>${show(o.o_total)} ج.م</b></div>
+    ${Number(o.o_discount)>0?`<div class="tot disc"><span>الخصم</span><b>−${show(o.o_discount)} ج.م</b></div>`:''}
+    <p class="ok-p" style="margin-top:12px">هنكلمك على رقمك لتأكيد الطلب. الدفع كاش عند الاستلام.</p>`,
+    `<button class="btn" type="button" id="okClose">تمام</button>`);
+}
+
+/* ---------- sheet actions ---------- */
+shBody.addEventListener('click', async e=>{
+  const q = e.target.closest('[data-q]');
+  if (q){
+    const ix = +q.dataset.ix;
+    if (q.dataset.q === '+') cart[ix].qty++;
+    else { cart[ix].qty--; if (cart[ix].qty <= 0) cart.splice(ix,1); }
+    appliedCode = null;
+    saveCart(); cartView(); return;
+  }
+  if (e.target.closest('#ckApply')){
+    const el = document.getElementById('ckCode');
+    const code = (el.value||'').trim();
+    const box = document.getElementById('ckErr');
+    if (!code){ appliedCode = null; checkoutView(); return; }
+    try{
+      const r = await fetch(GZ.BASE + '/rest/v1/rpc/ghazala_check_code', {
+        method:'POST',
+        headers:{ apikey: GZ.KEY, Authorization: 'Bearer ' + GZ.KEY, 'Content-Type':'application/json' },
+        body: JSON.stringify({ p_code: code })
+      });
+      const d = await r.json().catch(()=>null);
+      const row = Array.isArray(d) ? d[0] : d;
+      if (!r.ok || !row) throw new Error('الكود مش مظبوط');
+      if (!row.ok){ appliedCode = null; box.hidden = false; box.textContent = row.msg || 'الكود مش مظبوط'; return; }
+      appliedCode = { code, discount_pct: Number(row.discount_pct), person: row.person };
+      checkoutView();
+      toast('الخصم اتطبق');
+    }catch(err){
+      appliedCode = null; box.hidden = false; box.textContent = err.message || 'الكود مش مظبوط';
+    }
+  }
+});
+
+shFoot.addEventListener('click', async e=>{
+  if (e.target.closest('#toCheckout')){ checkoutView(); return; }
+  if (e.target.closest('#okClose')){ closeSheet(); return; }
+  if (e.target.closest('#ckSend')){
+    const btn = e.target.closest('#ckSend');
+    const box = document.getElementById('ckErr');
+    const name = (document.getElementById('ckName').value||'').trim();
+    const phone = (document.getElementById('ckPhone').value||'').trim();
+    const addr = (document.getElementById('ckAddr').value||'').trim();
+    const note = (document.getElementById('ckNote').value||'').trim();
+    const codeEl = document.getElementById('ckCode');
+    const code = (codeEl && codeEl.value || '').trim();
+    const fail = m => { box.hidden = false; box.textContent = m; box.scrollIntoView({block:'nearest'}); };
+    if (name.length < 2) return fail('اكتب اسمك');
+    if (phone.replace(/\D/g,'').length < 8) return fail('اكتب رقم موبايل صح');
+    if (!cart.length) return fail('السلة فاضية');
+    btn.disabled = true; btn.textContent = 'بنحفظ الطلب…';
+    box.hidden = true;
+    try{
+      const items = cart.map(i=>({ n: i.n, w: i.w, p: i.price, q: i.qty }));
+      const o = await GZ.placeOrder({ name, phone, address: addr, note, items, subtotal: cartSub(), code });
+      if (!o || !o.o_code) throw new Error('مش عارفين نسجل الطلب');
+      cart = []; appliedCode = null; saveCart();
+      doneView(o);
+    }catch(err){
+      box.hidden = false;
+      box.textContent = 'الطلب ماتسجلش: ' + (err.message || 'جرب تاني') + ' — السلة زي ما هي، جرب تاني.';
+      btn.disabled = false; btn.textContent = 'تأكيد الطلب';
+    }
+  }
+});
+
+document.getElementById('cbarGo').addEventListener('click', cartView);
+
+/* add-to-cart from a card */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-add]');
+  if (!b) return;
+  const art = b.closest('.card');
+  const p = P.find(x=>x.n === art.dataset.n);
+  if (p) addToCart(p, state.w);
+});
+
+/* ---------- load products + settings from the database ---------- */
+async function loadData(){
+  try{
+    const rows = await GZ.products();
+    if (Array.isArray(rows) && rows.length){
+      P = rows.map(r=>{
+        const ws = Array.isArray(r.weights) ? r.weights : [];
+        const prices = W.map(w=>{ const f = ws.find(x=>Number(x.w)===w); return f ? Number(f.p) : null; });
+        return { id:r.id, g:r.cat, n:r.name, o:r.origin||'', d:r.descr||'', roast:r.roast||'',
+                 card:!!r.cardamom, p:prices, img:r.photo||'site-bag-black.jpg', sold:!!r.sold_out };
+      });
+      render();
+    }
+  }catch(e){ /* keep the built-in list */ }
+  try{
+    const st = await GZ.settings();
+    if (Array.isArray(st)) applySettings(st);
+  }catch(e){}
+}
+
+function applySettings(rows){
+  const get = k => { const r = rows.find(x=>x.key===k); return r ? r.value : null; };
+  const wa = get('whatsapp');
+  if (wa && typeof wa === 'string'){
+    const num = wa.replace(/\D/g,'');
+    if (num.length > 7){
+      document.querySelectorAll('.big-num').forEach(el=>{ el.textContent = wa; el.classList.remove('slot'); });
+      document.querySelectorAll('[data-wa]').forEach(el=>{
+        el.disabled = false;
+        if (el.tagName === 'A') el.href = 'https://wa.me/' + num;
+        else el.onclick = ()=>window.open('https://wa.me/' + num, '_blank');
+      });
+    }
+  }
+  const addr = get('address'); if (addr) document.querySelectorAll('[data-addr]').forEach(el=>{ el.textContent = addr; el.classList.remove('slot'); });
+  const hours = get('hours'); if (hours) document.querySelectorAll('[data-hours]').forEach(el=>{ el.textContent = hours; el.classList.remove('slot'); });
+  const line = get('brandline'); if (line) document.querySelectorAll('[data-brandline]').forEach(el=>{ el.textContent = line; el.classList.remove('slot'); });
+}
+
+paintBar();
+loadData();
+
 render();
+
 </script>
 </body>
 </html>
