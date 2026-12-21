@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إدارة غزالة</title>
+<link rel="icon" href="site-mark.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#b08a4c; --gold-dp:#8a6a33; --ink:#1b1a18; --ink-soft:#4a453f; --muted:#8b8680;
+  --line:#e6e2dc; --bg:#f6f4f1; --white:#fff; --red:#9b1c1c; --green:#1d7a3e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit}
+a{color:inherit;text-decoration:none}
+.hide{display:none !important}
+
+/* login */
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#1b1a18}
+.login-in{width:100%;max-width:360px;background:#fff;border-radius:16px;padding:24px 20px}
+.login-in img{height:44px;display:block;margin:0 auto 6px}
+.login-in h1{font-family:'Amiri',serif;font-size:20px;text-align:center;margin:0 0 18px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:5px}
+.fld input,.fld select,.fld textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;
+}
+.fld textarea{min-height:70px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid rgba(176,138,76,.35);border-color:var(--gold)}
+.btn{display:block;width:100%;padding:13px;border-radius:11px;background:#1b1a18;color:#fff;font-weight:800;font-size:15px;text-align:center}
+.btn.gold{background:var(--gold)}
+.btn[disabled]{opacity:.6}
+.btn.sm{width:auto;display:inline-block;padding:8px 14px;font-size:13px;border-radius:9px}
+.btn.line{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.err{background:#fdecec;color:var(--red);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.err[hidden]{display:none}
+.ok{background:#eaf6ee;color:var(--green);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.ok[hidden]{display:none}
+
+/* shell */
+.top{
+  position:sticky;top:0;z-index:20;background:#1b1a18;color:#f3ead9;
+  display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+}
+.top img{height:30px}
+.top-r{display:flex;align-items:center;gap:10px;font-size:12px}
+.top-r button{font-size:12px;border:1px solid rgba(243,234,217,.35);border-radius:999px;padding:5px 12px;color:#f3ead9}
+.tabs{position:sticky;top:50px;z-index:19;display:flex;gap:6px;padding:10px 12px;background:var(--bg);overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.tabs button.on{background:#1b1a18;color:#fff;border-color:#1b1a18}
+.wrap{padding:12px 12px 40px;max-width:760px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted);font-size:12.5px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#f1eee9;color:var(--ink-soft)}
+.tag.new{background:#fdf2df;color:#8a6a33}
+.tag.confirmed{background:#e8f0fb;color:#1d4ed8}
+.tag.delivered{background:#eaf6ee;color:var(--green)}
+.tag.cancelled{background:#f3f3f3;color:#8b8680}
+.ord-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ord-code{font-weight:800;letter-spacing:.04em}
+.items{font-size:13px;color:var(--ink-soft);line-height:1.9;margin:6px 0}
+.money{font-size:13.5px;font-weight:700}
+.money .d{color:var(--green);font-weight:700}
+.statusrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.statusrow button{padding:6px 11px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:700;background:#fff}
+.statusrow button.on{background:#1b1a18;color:#fff;border-color:#1b1a18}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12.5px}
+.filters button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
+.pcard img{width:52px;height:65px;object-fit:cover;border-radius:8px;background:#f1eee9;flex:0 0 auto}
+.pcard .pi{flex:1;min-width:0}
+.pcard b{font-size:13.5px;display:block}
+.pcard .muted{font-size:11.5px}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#f1eee9}
+.pill.off{background:#fdecec;color:var(--red)}
+.sum{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0}
+.sum.big{font-weight:800;font-size:15px;border-top:1px solid var(--line);margin-top:6px;padding-top:9px}
+.sec-title{font-size:13px;font-weight:800;color:var(--gold-dp);margin:18px 0 8px}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 0}
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;background:rgba(16,12,9,.45)}
+.modal[hidden]{display:none}
+.modal-in{width:100%;max-height:92vh;overflow-y:auto;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-h b{font-size:15px}
+.x{font-size:18px;color:var(--muted);padding:2px 6px}
+.hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- login -->
+<div class="login" id="login">
+  <div class="login-in">
+    <img src="site-logo.webp" alt="غزالة">
+    <h1>إدارة غزالة</h1>
+    <div class="err" id="logErr" hidden></div>
+    <div class="fld"><label>الإيميل</label><input id="logEmail" type="email" autocomplete="username" placeholder="you@gmail.com"></div>
+    <div class="fld"><label>الباسورد</label><input id="logPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn" id="logGo" type="button">دخول</button>
+    <p class="hint" style="text-align:center;margin-top:12px">الدخول بحساب صاحب المحل بس.</p>
+  </div>
+</div>
+
+<!-- app -->
+<div id="app" class="hide">
+  <div class="top">
+    <img src="site-logo.webp" alt="غزالة">
+    <div class="top-r"><span id="who"></span><button type="button" id="out">خروج</button></div>
+  </div>
+  <div class="tabs">
+    <button type="button" data-tab="orders" class="on">الطلبات</button>
+    <button type="button" data-tab="products">المنتجات</button>
+    <button type="button" data-tab="codes">الأكواد والعمولات</button>
+    <button type="button" data-tab="settings">الإعدادات</button>
+  </div>
+  <div class="wrap" id="view"></div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-in">
+    <div class="modal-h"><b id="modalTitle"></b><button class="x" type="button" id="modalX">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="gz-db.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const money = v => Math.round(Number(v||0)*100)/100;
+const show = v => { const n = money(v); return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/,''); };
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS = { new:'جديد', confirmed:'مؤكد', delivered:'اتسلّم', cancelled:'ملغي' };
+const CATS = [['saada','سادة وشرقي'],['mhawag','محوج'],['turki','تركي'],['espresso','إسبريسو'],['french','فرنساوي']];
+const ROASTS = ['فاتح','وسط','غامق'];
+const W = [50,100,200,250];
+
+let tab = 'orders';
+let orders = [], products = [], codes = [], settings = {};
+let orderFilter = 'all';
+
+/* ---------- boot ---------- */
+(async function boot(){
+  const email = await GZ.currentEmail();
+  if (email){ enter(); } else { $('login').classList.remove('hide'); }
+})();
+
+$('logGo').addEventListener('click', async ()=>{
+  const e = $('logEmail').value.trim(), p = $('logPass').value;
+  const box = $('logErr'); box.hidden = true;
+  if (!e || !p){ box.hidden = false; box.textContent = 'اكتب الإيميل والباسورد'; return; }
+  const b = $('logGo'); b.disabled = true; b.textContent = 'بندخل…';
+  try{
+    await GZ.signIn(e, p);
+    enter();
+  }catch(err){
+    box.hidden = false; box.textContent = err.message || 'مش عارفين ندخل';
+    b.disabled = false; b.textContent = 'دخول';
+  }
+});
+$('logPass').addEventListener('keydown', e=>{ if(e.key==='Enter') $('logGo').click(); });
+
+$('out').addEventListener('click', ()=>{ GZ.signOut(); location.reload(); });
+
+async function enter(){
+  $('login').classList.add('hide');
+  $('app').classList.remove('hide');
+  $('who').textContent = (await GZ.currentEmail()) || '';
+  loadAll();
+}
+
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on', x===b));
+    tab = b.dataset.tab; render();
+  });
+});
+
+async function loadAll(){
+  $('view').innerHTML = '<div class="empty">بنحمّل…</div>';
+  try{
+    const [o, p, c, s] = await Promise.all([GZ.orders(), GZ.allProducts(), GZ.codes(), GZ.settings()]);
+    orders = o || []; products = p || []; codes = c || [];
+    settings = {};
+    (s||[]).forEach(r=>{ settings[r.key] = r.value; });
+    render();
+  }catch(err){
+    $('view').innerHTML = '<div class="card"><div class="err">' + esc(err.message||'مش عارفين نحمّل') + '</div><button class="btn line" onclick="location.reload()">جرب تاني</button></div>';
+  }
+}
+
+/* ---------- render ---------- */
+function render(){
+  if (tab==='orders') return renderOrders();
+  if (tab==='products') return renderProducts();
+  if (tab==='codes') return renderCodes();
+  if (tab==='settings') return renderSettings();
+}
+
+/* ---------- orders ---------- */
+function renderOrders(){
+  const counts = { all: orders.length };
+  Object.keys(STATUS).forEach(k=>{ counts[k] = orders.filter(o=>o.status===k).length; });
+  const list = orderFilter==='all' ? orders : orders.filter(o=>o.status===orderFilter);
+  const filters = `<div class="filters">
+    <button type="button" data-of="all" class="${orderFilter==='all'?'on':''}">الكل (${counts.all})</button>
+    ${Object.keys(STATUS).map(k=>`<button type="button" data-of="${k}" class="${orderFilter===k?'on':''}">${STATUS[k]} (${counts[k]||0})</button>`).join('')}
+  </div>`;
+  const body = list.length ? list.map(o=>{
+    const items = (o.items||[]).map(i=>`${esc(i.n)} · ${i.w} جم × ${i.q}`).join('<br>');
+    const aff = o.aff_person ? `<div class="muted" style="margin-top:6px">كود: ${esc(o.aff_code)} — ${esc(o.aff_person)} · ${o.aff_pct==null?'<b style="color:#b3261e">العمولة مش محددة للكود ده</b>':'عمولة '+show(o.aff_commission)+' ج.م ('+show(o.aff_pct)+'%)'}</div>` : '';
+    return `<div class="card">
+      <div class="ord-h">
+        <span class="ord-code">${esc(o.code)}</span>
+        <span class="tag ${o.status}">${STATUS[o.status]||o.status}</span>
+        <span class="muted">${new Date(o.created_at).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>
+      </div>
+      <div><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}" style="color:var(--gold-dp);font-weight:700">${esc(o.phone)}</a></div>
+      ${o.address?`<div class="muted">${esc(o.address)}</div>`:''}
+      <div class="items">${items}</div>
+      ${o.note?`<div class="muted">ملاحظة: ${esc(o.note)}</div>`:''}
+      <div class="money" style="margin-top:6px">الإجمالي ${show(o.total)} ج.م
+        ${Number(o.discount)>0?`<span class="d"> · خصم ${show(o.discount)} ج.م</span>`:''}</div>
+      ${aff}
+      <div class="statusrow">
+        ${Object.keys(STATUS).map(k=>`<button type="button" data-os="${o.id}" data-st="${k}" class="${o.status===k?'on':''}">${STATUS[k]}</button>`).join('')}
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">مفيش طلبات في القسم ده.</div>';
+  $('view').innerHTML = filters + body;
+
+  document.querySelectorAll('[data-of]').forEach(b=>b.addEventListener('click', ()=>{ orderFilter = b.dataset.of; renderOrders(); }));
+  document.querySelectorAll('[data-os]').forEach(b=>b.addEventListener('click', async ()=>{
+    const id = b.dataset.os, st = b.dataset.st;
+    b.disabled = true;
+    try{
+      await GZ.setOrderStatus(id, st);
+      const o = orders.find(x=>x.id===id); if (o) o.status = st;
+      renderOrders();
+    }catch(err){ alert(err.message||'مش عارفين نغيّر الحالة'); b.disabled = false; }
+  }));
+}
+
+/* ---------- products ---------- */
+function renderProducts(){
+  const body = products.length ? products.map(p=>{
+    const w = p.weights||[];
+    const p50 = (w.find(x=>Number(x.w)===50)||{}).p;
+    return `<div class="pcard">
+      <img src="${esc(p.photo||'site-bag-black.jpg')}" alt="">
+      <div class="pi">
+        <b>${esc(p.name)}</b>
+        <div class="muted">${esc((CATS.find(c=>c[0]===p.cat)||['','—'])[1])} · ${esc(p.roast||'—')} · 50 جم ${p50!=null?show(p50)+' ج.م':'—'}</div>
+        ${p.sold_out?'<span class="pill off">خلص</span> ':''}${p.active===false?'<span class="pill off">موقوف</span>':''}
+      </div>
+      <button class="btn sm line" type="button" data-pe="${p.id}">تعديل</button>
+    </div>`;
+  }).join('') : '<div class="empty">مفيش منتجات.</div>';
+  $('view').innerHTML = body + `<button class="btn line" type="button" id="pAdd" style="margin-top:6px">+ صنف جديد</button>`;
+  document.querySelectorAll('[data-pe]').forEach(b=>b.addEventListener('click', ()=>productForm(products.find(p=>p.id===b.dataset.pe))));
+  $('pAdd').addEventListener('click', ()=>productForm(null));
+}
+
+function productForm(p){
+  const isNew = !p;
+  p = p || { name:'', cat:'saada', roast:'وسط', cardamom:false, origin:'', descr:'', photo:'site-bag-black.jpg', sold_out:false, active:true, weights:W.map(w=>({w,p:0})), sort:products.length };
+  const ws = W.map(w=>{ const f=(p.weights||[]).find(x=>Number(x.w)===w); return f?Number(f.p):''; });
+  openModal(isNew?'صنف جديد':'تعديل صنف', `
+    <div class="err" id="pErr" hidden></div>
+    <div class="fld"><label>الاسم</label><input id="pName" value="${esc(p.name)}"></div>
+    <div class="grid2">
+      <div class="fld"><label>القسم</label><select id="pCat">${CATS.map(c=>`<option value="${c[0]}" ${p.cat===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></div>
+      <div class="fld"><label>التحميص</label><select id="pRoast">${ROASTS.map(r=>`<option ${p.roast===r?'selected':''}>${r}</option>`).join('')}</select></div>
+    </div>
+    <div class="fld"><label>سطر الأصل</label><input id="pOrigin" value="${esc(p.origin)}" placeholder="أرابيكا 100%"><div class="hint">ده اللي بيظهر تحت اسم الصنف في الموقع.</div></div>
+    <div class="fld"><label>وصف قصير</label><textarea id="pDescr">${esc(p.descr)}</textarea></div>
+    <div class="fld"><label>الصورة</label>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">
+        <img id="pPrev" src="${esc(p.photo||'site-bag-black.jpg')}" alt="" style="width:62px;height:62px;object-fit:cover;border-radius:10px;border:1px solid rgba(212,175,55,.4)">
+        <button class="btn gold" type="button" id="pUp">اختار صورة من الموبايل</button>
+        <input type="file" id="pFile" accept="image/*" style="display:none">
+      </div>
+      <div class="hint" id="pUpMsg">دوس على الزرار واختار الصورة من الجاليري، هتترفع لوحدها وتظهر في الكارت بعد الحفظ.</div>
+      <input id="pPhoto" value="${esc(p.photo)}" placeholder="لينك صورة (اختياري)">
+    </div>
+    <div class="fld"><label>الأسعار حسب الوزن (ج.م)</label>
+      <div class="grid4">${W.map((w,i)=>`<div><input id="pW${w}" type="number" step="0.5" min="0" value="${ws[i]}" placeholder="${w}"><div class="hint" style="text-align:center">${w} جم</div></div>`).join('')}</div>
+    </div>
+    <div class="grid2">
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="pCard" ${p.cardamom?'checked':''}> بالحبهان</label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="pSold" ${p.sold_out?'checked':''}> خلص (مش متاح)</label>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="pActive" ${p.active!==false?'checked':''}> ظاهر في الموقع</label>
+    <button class="btn gold" type="button" id="pSave" style="margin-top:14px">حفظ</button>
+  `);
+  $('pUp').addEventListener('click', ()=> $('pFile').click());
+  $('pFile').addEventListener('change', async (e)=>{
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const msg = $('pUpMsg'), btn = $('pUp');
+    btn.disabled = true; msg.textContent = 'بنرفع الصورة…';
+    try{
+      const url = await GZ.uploadPhoto(f);
+      $('pPhoto').value = url; $('pPrev').src = url;
+      msg.textContent = 'اترفعت ✓ دوس حفظ';
+    }catch(err){ msg.textContent = err.message || 'الصورة مش راضية تترفع'; }
+    btn.disabled = false;
+  });
+  $('pSave').addEventListener('click', async ()=>{
+    const box = $('pErr'); box.hidden = true;
+    const name = $('pName').value.trim();
+    if (name.length < 2){ box.hidden=false; box.textContent='اكتب اسم الصنف'; return; }
+    const weights = W.map((w,i)=>{ const v=$('pW'+w).value; return v===''?null:{ w, p: money(v) }; }).filter(Boolean);
+    if (!weights.length){ box.hidden=false; box.textContent='حط سعر لوزن واحد على الأقل'; return; }
+    const rec = {
+      name, cat:$('pCat').value, roast:$('pRoast').value, cardamom:$('pCard').checked,
+      origin:$('pOrigin').value.trim(), descr:$('pDescr').value.trim(), photo:$('pPhoto').value.trim(),
+      sold_out:$('pSold').checked, active:$('pActive').checked, weights, sort: p.sort||0
+    };
+    const b = $('pSave'); b.disabled = true; b.textContent = 'بنحفظ…';
+    try{
+      if (isNew) await GZ.saveProduct(rec); else await GZ.saveProduct(Object.assign({id:p.id}, rec));
+      closeModal(); await loadAll();
+    }catch(err){ box.hidden=false; box.textContent = err.message||'مش عارفين نحفظ'; b.disabled=false; b.textContent='حفظ'; }
+  });
+}
+
+/* ---------- codes + commission ---------- */
+function codeStats(){
+  const by = {};
+  codes.forEach(c=>{ by[c.id] = { code:c, count:0, value:0, commission:0 }; });
+  orders.forEach(o=>{
+    if (!o.aff_person) return;
+    let hit = Object.values(by).find(x=>x.code.person===o.aff_person && String(x.code.code).toUpperCase()===String(o.aff_code||'').toUpperCase());
+    if (!hit) return;
+    if (o.status==='cancelled') return;
+    hit.count++; hit.value = money(hit.value + Number(o.total||0)); hit.commission = money(hit.commission + Number(o.aff_commission||0));
+  });
+  return by;
+}
+
+function renderCodes(){
+  const stats = codeStats();
+  const cards = codes.length ? codes.map(c=>{
+    const s = stats[c.id] || {count:0,value:0,commission:0};
+    return `<div class="card">
+      <div class="row">
+        <div>
+          <b>${esc(c.person)}</b>
+          <div class="muted">الكود: <b style="color:var(--gold-dp)">${esc(c.code)}</b> · خصم للزبون ${show(c.discount_pct)}% · عمولة ${c.commission_pct==null?'<b style="color:#b3261e">مش محددة — حددها</b>':show(c.commission_pct)+'%'}</div>
+        </div>
+        <span class="tag ${c.active?'delivered':'cancelled'}">${c.active?'شغال':'موقوف'}</span>
+      </div>
+      <div class="sum" style="margin-top:8px"><span>طلبات بالكود</span><b>${s.count}</b></div>
+      <div class="sum"><span>قيمة الطلبات</span><b>${show(s.value)} ج.م</b></div>
+      <div class="sum big"><span>العمولة المستحقة</span><b>${show(s.commission)} ج.م</b></div>
+      ${c.expires_at?`<div class="muted" style="margin-top:4px">ينتهي: ${esc(c.expires_at)}</div>`:''}
+      <div class="statusrow">
+        <button type="button" data-ce="${c.id}">تعديل</button>
+        <button type="button" data-ct="${c.id}">${c.active?'وقّف':'شغّل'}</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">مفيش أكواد لسه.</div>';
+  $('view').innerHTML = `<div class="card" style="background:#fdf9f2;border-color:#eddfc6">
+      <b>إزاي بيشتغل؟</b>
+      <div class="muted" style="margin-top:4px">تسجّل الشخص وكوده، وتحدد نسبة خصم للزبون ونسبة عمولة للشخص.
+      الزبون بيكتب الكود عند الطلب، الخصم بيتخصم من فاتورته، والعمولة بتتحسب على الطلب بعد الخصم. الموقع بيسجل اللي مستحق، والدفع ليه انت.</div>
+    </div>` + cards + `<button class="btn line" type="button" id="cAdd">+ شخص وكود جديد</button>`;
+
+  $('cAdd').addEventListener('click', ()=>codeForm(null));
+  document.querySelectorAll('[data-ce]').forEach(b=>b.addEventListener('click', ()=>codeForm(codes.find(c=>c.id===b.dataset.ce))));
+  document.querySelectorAll('[data-ct]').forEach(b=>b.addEventListener('click', async ()=>{
+    const c = codes.find(x=>x.id===b.dataset.ct); if (!c) return;
+    b.disabled = true;
+    try{ await GZ.saveCode({ id:c.id, active:!c.active }); await loadAll(); }
+    catch(err){ alert(err.message||'مش عارفين'); b.disabled = false; }
+  }));
+}
+
+function codeForm(c){
+  const isNew = !c;
+  c = c || { person:'', code:'', discount_pct:25, commission_pct:null, active:true, expires_at:null, note:'' };
+  openModal(isNew?'شخص وكود جديد':'تعديل الكود', `
+    <div class="err" id="cErr" hidden></div>
+    <div class="fld"><label>اسم الشخص</label><input id="cPerson" value="${esc(c.person)}"></div>
+    <div class="fld"><label>الكود</label><input id="cCode" value="${esc(c.code)}" placeholder="مثال: AHMED10" style="text-transform:uppercase"><div class="hint">حروف وأرقام، من غير مسافات.</div></div>
+    <div class="grid2">
+      <div class="fld"><label>خصم للزبون %</label><input id="cDisc" type="number" min="0" max="90" step="0.5" value="${show(c.discount_pct)}"></div>
+      <div class="fld"><label>عمولة للشخص %</label><input id="cComm" type="number" min="0" max="90" step="0.5" value="${c.commission_pct==null?'':show(c.commission_pct)}" placeholder="لازم تحددها"><div class="hint">من غيرها الكود شغال للزبون عادي، بس مفيش عمولة بتتحسب.</div></div>
+    </div>
+    <div class="fld"><label>ينتهي في (اختياري)</label><input id="cExp" type="date" value="${c.expires_at||''}"></div>
+    <div class="fld"><label>ملاحظة</label><input id="cNote" value="${esc(c.note||'')}"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="cActive" ${c.active?'checked':''}> الكود شغال</label>
+    <button class="btn gold" type="button" id="cSave" style="margin-top:14px">حفظ</button>
+  `);
+  $('cSave').addEventListener('click', async ()=>{
+    const box = $('cErr'); box.hidden = true;
+    const person = $('cPerson').value.trim();
+    const code = $('cCode').value.trim().toUpperCase().replace(/\s+/g,'');
+    const disc = money($('cDisc').value);
+    const commRaw = ($('cComm').value||'').trim();
+    const comm = commRaw === '' ? null : money(commRaw);
+    if (person.length < 2){ box.hidden=false; box.textContent='اكتب اسم الشخص'; return; }
+    if (!/^[A-Z0-9_-]{3,20}$/.test(code)){ box.hidden=false; box.textContent='الكود لازم 3 حروف/أرقام على الأقل، من غير مسافات'; return; }
+    if (disc < 0 || disc > 90 || (comm != null && (comm < 0 || comm > 90))){ box.hidden=false; box.textContent='النسب لازم بين 0 و90'; return; }
+    const rec = { person, code, discount_pct:disc, commission_pct:comm, active:$('cActive').checked,
+                  expires_at: $('cExp').value || null, note: $('cNote').value.trim() };
+    const b = $('cSave'); b.disabled = true; b.textContent = 'بنحفظ…';
+    try{
+      if (isNew) await GZ.saveCode(rec); else await GZ.saveCode(Object.assign({id:c.id}, rec));
+      closeModal(); await loadAll();
+    }catch(err){
+      box.hidden=false;
+      box.textContent = (String(err.message||'').indexOf('duplicate')>=0 || String(err.message||'').indexOf('unique')>=0)
+        ? 'الكود ده مستخدم بالفعل' : (err.message||'مش عارفين نحفظ');
+      b.disabled=false; b.textContent='حفظ';
+    }
+  });
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  const g = k => settings[k]==null ? '' : (typeof settings[k]==='string' ? settings[k] : JSON.stringify(settings[k]));
+  $('view').innerHTML = `
+    <div class="card">
+      <div class="ok" id="sOk" hidden>اتحفظ</div>
+      <div class="err" id="sErr" hidden></div>
+      <div class="fld"><label>رقم الواتساب</label><input id="sWa" value="${esc(g('whatsapp'))}" placeholder="01xxxxxxxxx"><div class="hint">لما تحطه، زرار الواتساب في الموقع يشتغل.</div></div>
+      <div class="fld"><label>العنوان</label><input id="sAddr" value="${esc(g('address'))}" placeholder="المحافظة والشارع"></div>
+      <div class="fld"><label>المواعيد</label><input id="sHours" value="${esc(g('hours'))}" placeholder="من 9 الصبح لـ 11 بالليل"></div>
+      <div class="fld"><label>سطر عن غزالة</label><textarea id="sLine" placeholder="سطر واحد يظهر في الموقع">${esc(g('brandline'))}</textarea></div>
+      <button class="btn gold" type="button" id="sSave">حفظ</button>
+    </div>
+    <div class="card">
+      <b>عن الحساب</b>
+      <div class="muted" style="margin-top:6px">الدخول بحساب: <span id="sEmail"></span></div>
+    </div>`;
+  GZ.currentEmail().then(e=>{ const el=$('sEmail'); if(el) el.textContent = e||''; });
+  $('sSave').addEventListener('click', async ()=>{
+    const b = $('sSave'); b.disabled = true; b.textContent = 'بنحفظ…';
+    $('sOk').hidden = true; $('sErr').hidden = true;
+    try{
+      await GZ.saveSetting('whatsapp', $('sWa').value.trim());
+      await GZ.saveSetting('address', $('sAddr').value.trim());
+      await GZ.saveSetting('hours', $('sHours').value.trim());
+      await GZ.saveSetting('brandline', $('sLine').value.trim());
+      settings = { whatsapp:$('sWa').value.trim(), address:$('sAddr').value.trim(), hours:$('sHours').value.trim(), brandline:$('sLine').value.trim() };
+      $('sOk').hidden = false;
+    }catch(err){ $('sErr').hidden = false; $('sErr').textContent = err.message||'مش عارفين نحفظ'; }
+    b.disabled = false; b.textContent = 'حفظ';
+  });
+}
+
+/* ---------- modal ---------- */
+function openModal(title, html){
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){ $('modal').hidden = true; $('modalBody').innerHTML=''; document.body.style.overflow=''; }
+$('modalX').addEventListener('click', closeModal);
+</script>
+</body>
+</html>
