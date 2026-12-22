@@ -1,6 +1,6 @@
 /* غزالة — service worker بسيط: بيخلي الموقع قابل للتثبيت،
    وبيجيب كل حاجة من النت عشان مفيش نسخة قديمة تعلق. */
-const CACHE = 'ghazala-shell-v1';
+const CACHE = 'ghazala-shell-v3';
 const SHELL = ['./', './index.html', './site-logo.webp', './site-mark.webp', './icon-192.png'];
 
 self.addEventListener('install', e=>{
