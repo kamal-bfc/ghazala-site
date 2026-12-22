@@ -256,7 +256,8 @@ function renderOrders(){
       </div>
       <div><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}" style="color:var(--gold-dp);font-weight:700">${esc(o.phone)}</a></div>
       ${o.address?`<div class="muted">${esc(o.address)}</div>`:''}
-      ${(o.gov||Number(o.delivery)>0||o.km!=null)?`<div class="muted">${o.gov?'المحافظة: <b>'+esc(o.gov)+'</b>':''}${o.km!=null?' · بعد '+show(o.km)+' كم':''}${Number(o.delivery)>0?' · توصيل '+show(o.delivery)+' ج.م':''}${o.loc?` · <a href="https://maps.google.com/?q=${encodeURIComponent(o.loc)}" target="_blank" style="color:var(--gold-dp);font-weight:700">موقع الزبون</a>`:''}</div>`:''}
+      ${(o.gov||Number(o.delivery)>0||o.km!=null)?`<div class="muted">${o.gov?'المحافظة: <b>'+esc(o.gov)+'</b>':''}${o.km!=null?' · بعد '+show(o.km)+' كم':''}${Number(o.delivery)>0?' · توصيل '+show(o.delivery)+' ج.م':''}</div>`:''}
+      ${o.loc?`<div style="margin-top:8px"><a href="https://maps.google.com/?q=${encodeURIComponent(o.loc)}" target="_blank" style="display:inline-block;padding:7px 12px;border:1px solid var(--gold);color:var(--gold-dp);border-radius:9px;font-size:12.5px;font-weight:700;text-decoration:none">افتح موقع الزبون على الخريطة</a><span class="muted" style="margin-right:8px">${esc(o.loc)}</span></div>`:''}
       <div class="items">${items}</div>
       ${o.note?`<div class="muted">ملاحظة: ${esc(o.note)}</div>`:''}
       <div class="money" style="margin-top:6px">الإجمالي ${show(o.total)} ج.م
