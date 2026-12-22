@@ -169,7 +169,7 @@ const money = v => Math.round(Number(v||0)*100)/100;
 const show = v => { const n = money(v); return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/,''); };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATUS = { new:'جديد', confirmed:'مؤكد', delivered:'اتسلّم', cancelled:'ملغي' };
-const CATS = [['saada','سادة وشرقي'],['mhawag','محوج'],['turki','تركي'],['espresso','إسبريسو'],['french','فرنساوي']];
+const CATS = [['espresso','إسبريسو'],['french','فرنساوي'],['mhawag','بالحبهان'],['flavour','قهوة بنكهات']];
 const ROASTS = ['فاتح','وسط','غامق'];
 const W = [50,100,200,250];
 
@@ -209,9 +209,22 @@ async function enter(){
 
 document.querySelectorAll('.tabs button').forEach(b=>{
   b.addEventListener('click', ()=>{
+    if (b.dataset.tab === tab) return;
     document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on', x===b));
     tab = b.dataset.tab; render();
+    try{ history.pushState({gzTab:tab}, ''); }catch(e){}
   });
+});
+
+/* back inside the admin: close a modal first, then step back a tab, then leave */
+window.addEventListener('popstate', e=>{
+  if (!$('modal').hidden){ closeModal(); return; }
+  const st = e.state && e.state.gzTab;
+  if (st && st !== tab){
+    tab = st;
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===st));
+    render();
+  }
 });
 
 async function loadAll(){
@@ -563,9 +576,14 @@ function openModal(title, html){
   $('modalBody').innerHTML = html;
   $('modal').hidden = false;
   document.body.style.overflow = 'hidden';
+  try{ history.pushState({gzModal:1}, ''); }catch(e){}
 }
 function closeModal(){ $('modal').hidden = true; $('modalBody').innerHTML=''; document.body.style.overflow=''; }
-$('modalX').addEventListener('click', closeModal);
+function dismissModal(){
+  if (!$('modal').hidden && history.state && history.state.gzModal){ history.back(); return; }
+  closeModal();
+}
+$('modalX').addEventListener('click', dismissModal);
 
 /* ---------- install the admin as its own app ---------- */
 let installEvt = null;
