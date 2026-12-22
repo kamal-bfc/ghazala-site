@@ -136,7 +136,7 @@ const GZ = (() => {
 
     /* ---------- customer order ---------- */
     async placeOrder(o) {
-      const r = await fetch(BASE + '/rest/v1/rpc/ghazala_place_order', {
+      const r = await fetch(BASE + '/rest/v1/rpc/ghazala_place_order2', {
         method: 'POST',
         headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -146,7 +146,11 @@ const GZ = (() => {
           p_note: o.note || '',
           p_items: o.items,
           p_subtotal: o.subtotal,
-          p_code: o.code || ''
+          p_code: o.code || '',
+          p_delivery: Number(o.delivery) || 0,
+          p_gov: o.gov || null,
+          p_km: (o.km == null || o.km === '') ? null : Number(o.km),
+          p_loc: o.loc || null
         })
       });
       const text = await r.text();
