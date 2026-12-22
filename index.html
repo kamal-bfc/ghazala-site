@@ -872,6 +872,15 @@ function resolvePick(p, roast, cardFlag){
   return cand.find(x=>x.o === p.o) || cand[0];
 }
 
+/* درجات التحميص اللي تنفع للكيس ده بس */
+function roastsFor(p){
+  const r = (p && p.roast) || 'وسط';
+  if (r === 'غامق') return ['وسط','غامق'];
+  if (p && p.card) return ['فاتح','وسط'];
+  if (r === 'فاتح') return ['فاتح','وسط'];
+  return ['وسط'];
+}
+
 function openItem(p){
   if (p.sold){ toast('الصنف ده خلص دلوقتي'); return; }
   const wi = p.p.findIndex(v=>v!=null);
@@ -905,7 +914,7 @@ function paintPick(){
       <img src="${cur.img}" alt="">
       <div><b>${cur.n}</b><span>${cur.o || ''}</span></div>
     </div>
-    <div class="spick"><p class="flabel">التحميص</p><div class="frow seg">${['فاتح','وسط','غامق'].map(roastChip).join('')}</div></div>
+    <div class="spick"><p class="flabel">التحميص</p><div class="frow seg">${roastsFor(cur).map(roastChip).join('')}</div></div>
     <div class="spick"><p class="flabel">الحبهان</p><div class="frow seg">${cardChip(false,'سادة')}${cardChip(true,'بالحبهان')}</div></div>
     <div class="spick"><p class="flabel">الوزن</p><div class="frow seg gold">${wChips}</div></div>
     <div class="qty">
