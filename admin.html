@@ -173,7 +173,8 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 const STATUS = { new:'جديد', confirmed:'مؤكد', delivered:'اتسلّم', cancelled:'ملغي' };
 const CATS = [['espresso','إسبريسو'],['french','فرنساوي'],['mhawag','بالحبهان'],['flavour','قهوة بنكهات']];
 const ROASTS = ['فاتح','وسط','غامق'];
-const W = [50,100,200,250];
+const W = [125,250,500,1000];
+const wLabel = w => w >= 1000 ? '1 كجم' : w + ' جم';
 
 let tab = 'orders';
 let orders = [], products = [], codes = [], settings = {};
@@ -363,7 +364,7 @@ function renderOrders(){
     ${Object.keys(STATUS).map(k=>`<button type="button" data-of="${k}" class="${orderFilter===k?'on':''}">${STATUS[k]} (${counts[k]||0})</button>`).join('')}
   </div>`;
   const body = list.length ? list.map(o=>{
-    const items = (o.items||[]).map(i=>`${esc(i.n)} · ${i.w} جم × ${i.q}`).join('<br>');
+    const items = (o.items||[]).map(i=>`${esc(i.n)} · ${wLabel(Number(i.w))} × ${i.q}`).join('<br>');
     const aff = o.aff_person ? `<div class="muted" style="margin-top:6px">كود: ${esc(o.aff_code)} — ${esc(o.aff_person)} · ${o.aff_pct==null?'<b style="color:#b3261e">العمولة مش محددة للكود ده</b>':'عمولة '+show(o.aff_commission)+' ج.م ('+show(o.aff_pct)+'%)'}</div>` : '';
     return `<div class="card" id="ord-${esc(o.id)}">
       <div class="ord-h">
@@ -447,7 +448,7 @@ function productForm(p){
       <input id="pPhoto" value="${esc(p.photo)}" placeholder="لينك صورة (اختياري)">
     </div>
     <div class="fld"><label>الأسعار حسب الوزن (ج.م)</label>
-      <div class="grid4">${W.map((w,i)=>`<div><input id="pW${w}" type="number" step="0.5" min="0" value="${ws[i]}" placeholder="${w}"><div class="hint" style="text-align:center">${w} جم</div></div>`).join('')}</div>
+      <div class="grid4">${W.map((w,i)=>`<div><input id="pW${w}" type="number" step="0.5" min="0" value="${ws[i]}" placeholder="${w}"><div class="hint" style="text-align:center">${wLabel(w)}</div></div>`).join('')}</div>
     </div>
     <div class="grid2">
       <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="pCard" ${p.cardamom?'checked':''}> بالحبهان</label>
