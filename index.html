@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700&family=Amiri:wght@700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700&family=Amiri:wght@700&family=Cormorant+Garamond:wght@300;400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#ffffff;
@@ -127,17 +127,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   font-family:'Amiri',serif;font-size:26px;font-weight:700;text-align:center;color:var(--gold-dp);
 }
 .tiles{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
-  padding:16px 16px 4px;overflow:visible;scroll-snap-type:none;
+  display:flex;align-items:flex-start;gap:14px;
+  padding:18px 16px 12px;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;perspective:900px;
 }
-.tile{text-align:center;color:var(--ink);transform:none}
+.tiles::-webkit-scrollbar{display:none}
+.tile{flex:0 0 118px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center}
 .tile-img{
-  width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface);
-  border:1px solid transparent;transition:border-color .2s ease,box-shadow .2s ease;
+  width:118px;height:118px;border-radius:12px;overflow:hidden;background:var(--surface);
+  border:1px solid rgba(200,161,90,.20);
+  box-shadow:0 14px 26px -10px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.05) inset;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
 }
 .tile-img img{width:100%;height:100%;object-fit:cover;object-position:50% 42%}
-.tile-lbl{margin-top:8px;font-size:11.5px;font-weight:600;line-height:1.3;min-height:2.6em}
-.tile.on .tile-img{border-color:var(--gold);box-shadow:0 0 0 2px rgba(176,138,76,.18)}
+.tile:active .tile-img{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 34px -12px rgba(0,0,0,.72)}
+.tile-lbl{margin-top:10px;font-size:11.5px;font-weight:600;line-height:1.35;height:2.7em;
+  width:100%;display:flex;align-items:flex-start;justify-content:center}
+.tile.on .tile-img{border-color:var(--gold);box-shadow:0 0 0 2px rgba(176,138,76,.28),0 16px 28px -10px rgba(0,0,0,.7)}
 .tile.on .tile-lbl{color:var(--gold-dp)}
 
 /* ---------- filters ---------- */
@@ -408,7 +414,7 @@ html[data-theme="dark"] .acc-body p,html[data-theme="dark"] .foot-tag{color:rgba
 .bnav>button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   height:100%;font-size:10.5px;font-weight:700;color:var(--muted)}
 .bnav>button svg{width:20px;height:20px}
-.bnav>button.on{color:var(--gold-dp)}
+.bnav>button.on{color:#b8ae9d}
 .bnav .mid{position:relative;flex:1;width:auto;height:100%;margin-top:0;border-radius:0;
   background:none;color:var(--muted);justify-content:center;gap:3px;box-shadow:none;border:0}
 .bnav .mid b{font-size:10.5px;margin-top:0}
@@ -453,20 +459,30 @@ body{padding-bottom:66px}
 .locrow button{padding:7px 12px;border-radius:8px;border:1px solid var(--gold);color:var(--gold-dp);font-size:12px;font-weight:700;background:var(--panel)}
 
 .fld select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px;background:var(--panel);color:var(--ink)}
-/* ---------- splash: تراب بيتلم في الاسم، وبعدين لمعة دهب ---------- */
+/* ---------- splash: تراب دهب حقيقي بيتلم في الغزالة، وبعدين لمعة ---------- */
 .splash{position:fixed;inset:0;z-index:200;background:#000;display:grid;place-items:center;
-  animation:splashOut .55s ease 2.35s forwards}
+  animation:splashOut .5s ease 2.35s forwards}
 .splash.out{opacity:0;pointer-events:none}
-.splash-in{position:relative;width:78%;max-width:310px;height:118px;display:grid;place-items:center}
+.splash-in{position:relative;width:82%;max-width:320px;display:flex;flex-direction:column;align-items:center}
 #dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.splash-word{position:relative;font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;font-weight:700;
-  font-size:56px;line-height:1;letter-spacing:.02em;opacity:0;transform:scale(.965);
-  background-image:linear-gradient(105deg,#7d5518 0%,#c8a15a 30%,#fff3d0 50%,#c8a15a 70%,#7d5518 100%);
+.splash-mark{position:relative;width:158px;opacity:0;animation:markIn .5s ease 1s forwards}
+.splash-mark img{width:100%;display:block;filter:drop-shadow(0 8px 26px rgba(200,161,90,.22))}
+.splash-mark .shine{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 34%,rgba(255,246,221,.95) 50%,transparent 66%);
+  background-size:260% 100%;mix-blend-mode:screen;
+  -webkit-mask:url(site-mark.webp) center/contain no-repeat;
+  mask:url(site-mark.webp) center/contain no-repeat;
+  animation:shineSweep 1.05s 1.22s ease-in-out both}
+.splash-word{margin-top:10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;
+  font-size:23px;line-height:1;letter-spacing:.24em;text-indent:.24em;opacity:0;
+  background-image:linear-gradient(105deg,#a8792e 0%,#d9bb84 35%,#fff6dd 50%,#d9bb84 65%,#a8792e 100%);
   background-size:260% 100%;background-position:150% 0;
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:wordIn .55s cubic-bezier(.2,.7,.2,1) .9s forwards, wordShine 1.1s ease 1.2s forwards}
-@keyframes wordIn{to{opacity:1;transform:none}}
+  animation:wordIn .6s cubic-bezier(.2,.7,.2,1) 1.3s forwards, wordShine 1.05s ease 1.5s forwards}
+@keyframes markIn{to{opacity:1}}
+@keyframes wordIn{to{opacity:1}}
 @keyframes wordShine{to{background-position:-110% 0}}
+@keyframes shineSweep{0%{background-position:190% 0}100%{background-position:-90% 0}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 </style>
 </head>
@@ -476,7 +492,8 @@ body{padding-bottom:66px}
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-in">
     <canvas id="dust" aria-hidden="true"></canvas>
-    <div class="splash-word">غزالة</div>
+    <div class="splash-mark"><img src="site-mark.webp" alt=""><span class="shine"></span></div>
+    <div class="splash-word">Gazelle</div>
   </div>
 </div>
 
@@ -1515,98 +1532,127 @@ if ('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js?
 paintBar();
 loadData();
 
-/* التراب بيتجمع في الاسم، وبعدين اللمعة */
+/* تراب الدهب: حبيبات ليها عمق ووزن، بتلمع وهي بتلف، وبتستقر في شكل الغزالة */
 (function(){
   const sp = document.getElementById('splash');
   if (!sp) return;
   const cv = document.getElementById('dust');
-  const word = sp.querySelector('.splash-word');
-  if (!cv || !word) return;
-  const quiet = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if (quiet) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const box = cv.getBoundingClientRect();
-  const CW = Math.max(1, Math.round(box.width)), CH = Math.max(1, Math.round(box.height));
-  cv.width = CW * dpr; cv.height = CH * dpr;
-  const ctx = cv.getContext('2d');
-  if (!ctx) return;
-  ctx.scale(dpr, dpr);
+  const mark = sp.querySelector('.splash-mark');
+  const mimg = mark && mark.querySelector('img');
+  if (!cv || !mark || !mimg) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  function sample(){
+  let CW = 1, CH = 1, ctx = null, ox = 0, oy = 0, mw = 0, mh = 0;
+
+  function measure(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cb = cv.getBoundingClientRect();
+    CW = Math.max(1, Math.round(cb.width)); CH = Math.max(1, Math.round(cb.height));
+    cv.width = CW * dpr; cv.height = CH * dpr;
+    ctx = cv.getContext('2d');
+    if (!ctx) return false;
+    ctx.scale(dpr, dpr);
+    const mb = mark.getBoundingClientRect();
+    ox = mb.left - cb.left; oy = mb.top - cb.top;
+    mw = Math.round(mb.width); mh = Math.round(mb.height);
+    return mw > 4 && mh > 4 && CW > 4 && CH > 4;
+  }
+
+  function shape(){
+    const w = mw, h = mh;
+    if (!w || !h) return [];
     const off = document.createElement('canvas');
-    off.width = CW; off.height = CH;
+    off.width = w; off.height = h;
     const c = off.getContext('2d');
     if (!c) return [];
-    let fs = 56;
-    try{ fs = parseFloat(getComputedStyle(word).fontSize) || 56; }catch(e){}
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '700 ' + fs + 'px "IBM Plex Sans Arabic", Cairo, sans-serif';
-    c.fillText('غزالة', CW / 2, CH / 2);
+    try{ c.drawImage(mimg, 0, 0, w, h); }catch(e){ return []; }
     let d;
-    try{ d = c.getImageData(0, 0, CW, CH).data; }catch(e){ return []; }
-    const out = [], step = 3;
-    for (let y = 0; y < CH; y += step){
-      for (let x = 0; x < CW; x += step){
-        if (d[(y * CW + x) * 4 + 3] > 128) out.push([x, y]);
+    try{ d = c.getImageData(0, 0, w, h).data; }catch(e){ return []; }
+    const out = [];
+    for (let y = 0; y < h; y += 2){
+      for (let x = 0; x < w; x += 2){
+        if (d[(y * w + x) * 4 + 3] > 55) out.push([ox + x, oy + y]);
       }
     }
     return out;
   }
 
+  const GOLD = ['#fff8e6', '#f4e0ae', '#e6c78a', '#cfa963', '#b4883c'];
+
   function run(){
-    const targets = sample();
-    if (!targets.length) return;
-    const parts = targets.map(t=>{
-      const a = Math.random() * Math.PI * 2;
-      const r = CW * (0.35 + Math.random() * 0.55);
+    if (!measure()) return;
+    let pts = shape();
+    if (!pts.length) return;
+    if (pts.length > 1400){
+      const k = pts.length / 1400, keep = [];
+      for (let i = 0; i < pts.length; i += k) keep.push(pts[Math.floor(i)]);
+      pts = keep;
+    }
+    const parts = pts.map(function(p){
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 80 + Math.random() * Math.max(CW, CH) * 0.95;
+      const depth = Math.random();
       return {
-        tx: t[0], ty: t[1],
-        sx: CW / 2 + Math.cos(a) * r,
-        sy: CH / 2 + Math.sin(a) * r * 0.7,
-        d: Math.random() * 0.28,
-        s: 0.7 + Math.random() * 1.1
+        tx: p[0], ty: p[1],
+        sx: CW / 2 + Math.cos(ang) * rad,
+        sy: CH / 2 + Math.sin(ang) * rad * 0.85,
+        arc: (Math.random() - 0.5) * (24 + 42 * (1 - depth)),
+        delay: Math.random() * 0.32,
+        dur: 0.76 + Math.random() * 0.34,
+        size: 0.35 + depth * depth * 1.7,
+        blur: depth < 0.22 ? 2 + Math.random() * 2.5 : 0,
+        bright: 0.30 + depth * 0.7,
+        col: GOLD[(Math.random() * GOLD.length) | 0],
+        phase: Math.random() * Math.PI * 2,
+        tw: 0.7 + Math.random() * 0.9
       };
     });
-    const T = 980, t0 = performance.now();
+    const T0 = performance.now();
+    const settle = 1200;
+
     function frame(now){
-      const el = now - t0;
+      const el = now - T0;
       ctx.clearRect(0, 0, CW, CH);
-      let alive = 0;
-      for (const p of parts){
-        const k = Math.min(1, Math.max(0, (el / T - p.d) / (1 - p.d)));
-        if (k >= 1 && el > T + 260) continue;
-        alive++;
+      const fade = el > settle ? Math.max(0, 1 - (el - settle) / 320) : 1;
+      for (let i = 0; i < parts.length; i++){
+        const p = parts[i];
+        const k = Math.max(0, Math.min(1, (el / 1000 - p.delay) / p.dur));
+        if (k <= 0) continue;
         const e = 1 - Math.pow(1 - k, 3);
-        const x = p.sx + (p.tx - p.sx) * e;
-        const y = p.sy + (p.ty - p.sy) * e;
-        const fade = el > T ? Math.max(0, 1 - (el - T) / 260) : Math.min(1, k * 2 + 0.15);
-        ctx.globalAlpha = 0.85 * fade;
-        ctx.fillStyle = k > 0.85 ? '#f3dca6' : '#c8a15a';
+        const arc = p.arc * Math.sin(Math.PI * e) * (1 - e);
+        const x = p.sx + (p.tx - p.sx) * e + arc;
+        const y = p.sy + (p.ty - p.sy) * e + arc * 0.35;
+        const shine = 0.55 + 0.45 * Math.sin(el * 0.004 * p.tw + p.phase);
+        const alpha = Math.min(1, p.bright * shine * fade);
+        if (alpha <= 0.01) continue;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.col;
+        if (p.blur){ ctx.shadowBlur = p.blur; ctx.shadowColor = p.col; }
+        else { ctx.shadowBlur = 0; }
+        const r = p.size * (1 - 0.22 * e);
         ctx.beginPath();
-        ctx.arc(x, y, p.s, 0, Math.PI * 2);
+        ctx.arc(x, y, r < 0.35 ? 0.35 : r, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (alive && el < T + 400) requestAnimationFrame(frame);
+      ctx.shadowBlur = 0;
+      if (el < settle + 380) requestAnimationFrame(frame);
       else ctx.clearRect(0, 0, CW, CH);
     }
     requestAnimationFrame(frame);
   }
 
   let started = false;
-  const go = ()=>{ if (started) return; started = true; run(); };
-  if (document.fonts && document.fonts.load){
-    Promise.race([
-      document.fonts.load('700 56px "IBM Plex Sans Arabic"').catch(()=>{}),
-      new Promise(r=>setTimeout(r, 700))
-    ]).then(go).catch(go);
-    setTimeout(go, 800);
-  } else {
-    go();
+  const go = function(){ if (started) return; started = true; run(); };
+  function start(){
+    if (mimg.complete && mimg.naturalWidth) go();
+    else { mimg.addEventListener('load', go); mimg.addEventListener('error', function(){}); }
+    setTimeout(go, 600);
   }
+  start();
 })();
 
 /* the splash fades itself out; this just takes it out of the page */
-setTimeout(()=>{ const sp = document.getElementById('splash'); if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 3000);
+setTimeout(()=>{ const sp = document.getElementById('splash'); if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 2900);
 
 render();
 
