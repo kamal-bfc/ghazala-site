@@ -98,6 +98,11 @@ a{color:inherit;text-decoration:none}
 .modal-h b{font-size:15px}
 .x{font-size:18px;color:var(--muted);padding:2px 6px}
 .hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+.govrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.govrow:last-of-type{border-bottom:0}
+.govrow b{font-size:13.5px;font-weight:600}
+.govrow input{width:92px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;text-align:center;font-size:13.5px;background:#fff}
+.govrow input:focus{outline:2px solid rgba(176,138,76,.35);border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -125,6 +130,7 @@ a{color:inherit;text-decoration:none}
     <button type="button" data-tab="orders" class="on">الطلبات</button>
     <button type="button" data-tab="products">المنتجات</button>
     <button type="button" data-tab="codes">الأكواد والعمولات</button>
+    <button type="button" data-tab="delivery">التوصيل</button>
     <button type="button" data-tab="settings">الإعدادات</button>
   </div>
   <div class="wrap" id="view"></div>
@@ -207,6 +213,7 @@ function render(){
   if (tab==='orders') return renderOrders();
   if (tab==='products') return renderProducts();
   if (tab==='codes') return renderCodes();
+  if (tab==='delivery') return renderDelivery();
   if (tab==='settings') return renderSettings();
 }
 
@@ -230,6 +237,7 @@ function renderOrders(){
       </div>
       <div><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}" style="color:var(--gold-dp);font-weight:700">${esc(o.phone)}</a></div>
       ${o.address?`<div class="muted">${esc(o.address)}</div>`:''}
+      ${(o.gov||Number(o.delivery)>0||o.km!=null)?`<div class="muted">${o.gov?'المحافظة: <b>'+esc(o.gov)+'</b>':''}${o.km!=null?' · بعد '+show(o.km)+' كم':''}${Number(o.delivery)>0?' · توصيل '+show(o.delivery)+' ج.م':''}${o.loc?` · <a href="https://maps.google.com/?q=${encodeURIComponent(o.loc)}" target="_blank" style="color:var(--gold-dp);font-weight:700">موقع الزبون</a>`:''}</div>`:''}
       <div class="items">${items}</div>
       ${o.note?`<div class="muted">ملاحظة: ${esc(o.note)}</div>`:''}
       <div class="money" style="margin-top:6px">الإجمالي ${show(o.total)} ج.م
@@ -427,6 +435,72 @@ function codeForm(c){
         ? 'الكود ده مستخدم بالفعل' : (err.message||'مش عارفين نحفظ');
       b.disabled=false; b.textContent='حفظ';
     }
+  });
+}
+
+
+/* ---------- delivery: price per governorate + shop location ---------- */
+const GOVS = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
+
+function renderDelivery(){
+  const prices = (settings.gov_prices && typeof settings.gov_prices === 'object') ? settings.gov_prices : {};
+  const loc = (settings.shop_loc && settings.shop_loc.lat != null) ? settings.shop_loc : null;
+  const rows = GOVS.map((gn,i)=>`<div class="govrow">
+      <b>${gn}</b>
+      <input id="gp${i}" type="number" inputmode="decimal" min="0" step="1" value="${prices[gn]==null?'':show(prices[gn])}" placeholder="—">
+    </div>`).join('');
+  $('view').innerHTML = `
+    <div class="card">
+      <b>سعر التوصيل لكل محافظة</b>
+      <div class="muted" style="margin-top:4px">اكتب السعر جنب المحافظة. اللي تسيبه فاضي، الزبون يشوف «التوصيل بيتحدد» وانت تكلمه وتتفق معاه.</div>
+      <div style="margin-top:12px">${rows}</div>
+      <div class="ok" id="govOk" hidden>اتحفظ</div>
+      <div class="err" id="govErr" hidden></div>
+      <button class="btn gold" type="button" id="govSave" style="margin-top:14px">حفظ أسعار التوصيل</button>
+    </div>
+    <div class="card">
+      <b>موقع المحل</b>
+      <div class="muted" style="margin-top:4px">من هنا بنحسب الزبون بعيد كام كيلومتر، وبيظهرلك في الطلب.</div>
+      <div class="sum" style="margin-top:8px"><span>الموقع</span><b id="shopLocTxt">${loc?('متحدد · '+Number(loc.lat).toFixed(4)+' , '+Number(loc.lng).toFixed(4)):'مش متحدد'}</b></div>
+      <button class="btn line" type="button" id="shopLocBtn" style="margin-top:10px">حدد موقع المحل من موبايلي</button>
+      <div class="hint">دوس الزرار وانت في المحل واسمح بالموقع.</div>
+    </div>`;
+
+  $('govSave').addEventListener('click', async ()=>{
+    const ok = $('govOk'), err = $('govErr');
+    ok.hidden = true; err.hidden = true;
+    const out = {};
+    GOVS.forEach((gn,i)=>{
+      const v = ($('gp'+i).value || '').trim();
+      if (v !== ''){ const n = money(v); if (n > 0) out[gn] = n; }
+    });
+    const b = $('govSave'); b.disabled = true; b.textContent = 'بنحفظ…';
+    try{
+      await GZ.saveSetting('gov_prices', out);
+      settings.gov_prices = out;
+      ok.hidden = false;
+    }catch(e){ err.hidden = false; err.textContent = e.message || 'مش عارفين نحفظ'; }
+    b.disabled = false; b.textContent = 'حفظ أسعار التوصيل';
+  });
+
+  $('shopLocBtn').addEventListener('click', ()=>{
+    const btn = $('shopLocBtn');
+    if (!navigator.geolocation){ alert('الموبايل مش بيدعم تحديد الموقع'); return; }
+    btn.disabled = true; btn.textContent = 'بندور على موقعك…';
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const spot = { lat: Math.round(pos.coords.latitude*1e5)/1e5, lng: Math.round(pos.coords.longitude*1e5)/1e5 };
+      try{
+        await GZ.saveSetting('shop_loc', spot);
+        settings.shop_loc = spot;
+        renderDelivery();
+      }catch(e){
+        alert(e.message || 'مش عارفين نحفظ الموقع');
+        btn.disabled = false; btn.textContent = 'حدد موقع المحل من موبايلي';
+      }
+    }, ()=>{
+      alert('مقدرناش ناخد الموقع. اسمح بالموقع من المتصفح وجرب تاني.');
+      btn.disabled = false; btn.textContent = 'حدد موقع المحل من موبايلي';
+    }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
   });
 }
 
