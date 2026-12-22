@@ -105,19 +105,16 @@ a{color:inherit;text-decoration:none}
 .govrow b{font-size:13.5px;font-weight:600}
 .govrow input{width:92px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;text-align:center;font-size:13.5px;background:#fff}
 .govrow input:focus{outline:2px solid rgba(176,138,76,.35);border-color:var(--gold)}
-.inst{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:5px;
-  height:29px;padding:0 12px;border-radius:999px;background:linear-gradient(135deg,#e8cd8e,#b88a3e);color:#1a1208;
-  font-size:11.5px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.inst{display:none;align-items:center;gap:5px;height:27px;padding:0 11px;border-radius:999px;
+  background:linear-gradient(135deg,#e8cd8e,#b88a3e);color:#1a1208;font-size:11px;font-weight:800}
 .inst.on{display:inline-flex}
-.inst svg{width:13px;height:13px}
+.inst svg{width:12px;height:12px}
+.inst.big{height:40px;padding:0 16px;font-size:13px;border-radius:11px;margin-top:10px;width:100%;justify-content:center}
+.inst.big.on{display:flex}
 </style>
 </head>
 <body>
 
-<button class="inst" type="button" id="instBtn" aria-label="ثبّت لوحة الإدارة">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5m0 0 3.8-3.8M12 14l-3.8-3.8M5 19.5h14"/></svg>
-  <span>ثبّت الإدارة</span>
-</button>
 
 <!-- login -->
 <div class="login" id="login">
@@ -128,6 +125,10 @@ a{color:inherit;text-decoration:none}
     <div class="fld"><label>الإيميل</label><input id="logEmail" type="email" autocomplete="username" placeholder="you@gmail.com"></div>
     <div class="fld"><label>الباسورد</label><input id="logPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
     <button class="btn" id="logGo" type="button">دخول</button>
+    <button class="inst big" type="button" id="instBtn2" aria-label="ثبّت لوحة الإدارة على شاشتك">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5m0 0 3.8-3.8M12 14l-3.8-3.8M5 19.5h14"/></svg>
+      <span>ثبّت الإدارة على شاشتك</span>
+    </button>
     <p class="hint" style="text-align:center;margin-top:12px">الدخول بحساب صاحب المحل بس.</p>
   </div>
 </div>
@@ -136,7 +137,13 @@ a{color:inherit;text-decoration:none}
 <div id="app" class="hide">
   <div class="top">
     <img src="site-logo.webp" alt="غزالة">
-    <div class="top-r"><span id="who"></span><button type="button" id="out">خروج</button></div>
+    <div class="top-r">
+      <button class="inst" type="button" id="instBtn" aria-label="ثبّت لوحة الإدارة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5m0 0 3.8-3.8M12 14l-3.8-3.8M5 19.5h14"/></svg>
+        <span>ثبّت</span>
+      </button>
+      <span id="who"></span><button type="button" id="out">خروج</button>
+    </div>
   </div>
   <div class="tabs">
     <button type="button" data-tab="orders" class="on">الطلبات</button>
@@ -566,14 +573,14 @@ function standalone(){
 }
 function canInstall(){ return !standalone() && (!!installEvt || /iphone|ipad|ipod/i.test(navigator.userAgent)); }
 function paintInstall(){
-  const b = $('instBtn');
-  if (b) b.classList.toggle('on', canInstall());
+  const on = canInstall();
+  ['instBtn','instBtn2'].forEach(id=>{ const b = $(id); if (b) b.classList.toggle('on', on); });
 }
 window.addEventListener('beforeinstallprompt', e=>{
   e.preventDefault(); installEvt = e; window.__bip = true; paintInstall();
 });
 window.addEventListener('appinstalled', ()=>{ installEvt = null; paintInstall(); });
-$('instBtn').addEventListener('click', ()=>{
+function askInstall(){
   if (installEvt){
     installEvt.prompt();
     installEvt.userChoice && installEvt.userChoice.then(()=>{ installEvt = null; paintInstall(); }).catch(()=>{});
@@ -582,7 +589,8 @@ $('instBtn').addEventListener('click', ()=>{
   openModal('ثبّت لوحة الإدارة', `
     <p style="font-size:13.5px;line-height:2.1">من سفاري: دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق)، وبعدين <b>إضافة إلى الشاشة الرئيسية</b>.</p>
     <p class="hint" style="margin-top:8px">هتلاقي «إدارة غزالة» على شاشتك زي أي تطبيق، وبتفتح على اللوحة على طول.</p>`);
-});
+}
+['instBtn','instBtn2'].forEach(id=>{ const b = $(id); if (b) b.addEventListener('click', askInstall); });
 paintInstall();
 if ('serviceWorker' in navigator){
   try{
