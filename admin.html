@@ -80,6 +80,8 @@ a{color:inherit;text-decoration:none}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .filters button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12.5px}
 .filters button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.filters.ntf{margin-bottom:6px}
+.filters.ntf button{border-color:var(--gold);color:var(--gold-dp);font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
@@ -200,11 +202,18 @@ $('logPass').addEventListener('keydown', e=>{ if(e.key==='Enter') $('logGo').cli
 
 $('out').addEventListener('click', ()=>{ GZ.signOut(); location.reload(); });
 
+function openFromHash(){
+  const m = location.hash.match(/order=([^&]+)/);
+  if (m) focusOrder(decodeURIComponent(m[1]));
+}
+window.addEventListener('hashchange', openFromHash);
+
 async function enter(){
   $('login').classList.add('hide');
   $('app').classList.remove('hide');
   $('who').textContent = (await GZ.currentEmail()) || '';
-  loadAll();
+  paintNtf();
+  loadAll().then(openFromHash);
 }
 
 document.querySelectorAll('.tabs button').forEach(b=>{
@@ -234,6 +243,8 @@ async function loadAll(){
     orders = o || []; products = p || []; codes = c || [];
     settings = {};
     (s||[]).forEach(r=>{ settings[r.key] = r.value; });
+    if (!lastOrderId && orders.length) lastOrderId = orders[0].id;
+    startWatch();
     render();
   }catch(err){
     $('view').innerHTML = '<div class="card"><div class="err">' + esc(err.message||'مش عارفين نحمّل') + '</div><button class="btn line" onclick="location.reload()">جرب تاني</button></div>';
@@ -249,19 +260,111 @@ function render(){
   if (tab==='settings') return renderSettings();
 }
 
+/* ---------- إشعارات الطلبات الجديدة ---------- */
+let lastOrderId = null, watchTimer = null;
+
+function paintNtf(){
+  const el = document.getElementById('ntfState'); if (!el) return;
+  const on = ('Notification' in window) && Notification.permission === 'granted';
+  el.textContent = on ? 'الإشعارات شغالة' : (('Notification' in window) && Notification.permission === 'denied' ? 'الإشعارات مقفولة من إعدادات المتصفح' : 'الإشعارات لسه مش متشغلة');
+  const b = document.getElementById('ntfOn'); if (b) b.style.display = on ? 'none' : '';
+}
+
+async function swReg(){
+  try{
+    return (await navigator.serviceWorker.getRegistration()) || null;
+  }catch(e){ return null; }
+}
+
+async function notify(title, body, orderId){
+  const url = './admin.html' + (orderId ? '#order=' + encodeURIComponent(orderId) : '');
+  const reg = await swReg();
+  if (reg && reg.showNotification){
+    try{
+      await reg.showNotification(title, {
+        body, icon:'icon-admin-192.png', badge:'icon-admin-192.png',
+        tag: orderId ? 'gz-order-' + orderId : 'gz-test',
+        vibrate: [180,90,180], data: { url, orderId: orderId || null }
+      });
+      return true;
+    }catch(e){}
+  }
+  try{ new Notification(title, { body, icon:'icon-admin-192.png' }); return true; }catch(e){ return false; }
+}
+
+async function askNotify(){
+  if (!('Notification' in window)){ alert('المتصفح ده مش بيدعم الإشعارات'); return; }
+  let p = Notification.permission;
+  if (p !== 'granted'){ try{ p = await Notification.requestPermission(); }catch(e){} }
+  paintNtf();
+  if (p === 'granted'){ startWatch(); }
+}
+
+async function testNotify(){
+  if (!('Notification' in window)){ alert('المتصفح ده مش بيدعم الإشعارات'); return; }
+  if (Notification.permission !== 'granted'){ await askNotify(); }
+  if (Notification.permission !== 'granted'){ alert('لازم تسمح بالإشعارات الأول'); return; }
+  const ok = await notify('أوردر جديد من تجربة', 'المجموع 250 ج.م · GZ-0000', null);
+  if (!ok) alert('المتصفح رفض يعرض الإشعار');
+}
+
+function startWatch(){
+  if (watchTimer || !('Notification' in window) || Notification.permission !== 'granted') return;
+  watchTimer = setInterval(checkNew, 20000);
+  document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) checkNew(); });
+}
+
+async function checkNew(){
+  if (!GZ.readSession()) return;
+  try{
+    const rows = await GZ.api('ghazala_orders?select=id,code,name,total,created_at&order=created_at.desc&limit=6', {}, true) || [];
+    if (!rows.length) return;
+    if (!lastOrderId){ lastOrderId = rows[0].id; return; }
+    if (rows[0].id === lastOrderId) return;
+    const fresh = [];
+    for (const r of rows){ if (r.id === lastOrderId) break; fresh.push(r); }
+    if (!fresh.length) return;
+    lastOrderId = rows[0].id;
+    for (const r of fresh.reverse()){
+      await notify('أوردر جديد من ' + (r.name||'زبون'), 'المجموع ' + show(r.total) + ' ج.م · ' + (r.code||''), r.id);
+    }
+    loadAll();
+  }catch(e){}
+}
+
+function focusOrder(id){
+  if (!id) return;
+  tab = 'orders';
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab==='orders'));
+  render();
+  setTimeout(()=>{
+    const el = document.getElementById('ord-' + id);
+    if (!el) return;
+    el.scrollIntoView({ block:'center', behavior:'smooth' });
+    el.style.transition = 'box-shadow .4s';
+    el.style.boxShadow = '0 0 0 3px var(--gold)';
+    setTimeout(()=>{ el.style.boxShadow = ''; }, 2600);
+  }, 120);
+}
+
 /* ---------- orders ---------- */
 function renderOrders(){
   const counts = { all: orders.length };
   Object.keys(STATUS).forEach(k=>{ counts[k] = orders.filter(o=>o.status===k).length; });
   const list = orderFilter==='all' ? orders : orders.filter(o=>o.status===orderFilter);
-  const filters = `<div class="filters">
+  const filters = `<div class="filters ntf">
+    <button type="button" id="ntfOn">تشغيل الإشعارات</button>
+    <button type="button" id="ntfTest">جرّب الإشعار</button>
+    <span class="muted" id="ntfState" style="align-self:center;font-size:12px"></span>
+  </div>
+  <div class="filters">
     <button type="button" data-of="all" class="${orderFilter==='all'?'on':''}">الكل (${counts.all})</button>
     ${Object.keys(STATUS).map(k=>`<button type="button" data-of="${k}" class="${orderFilter===k?'on':''}">${STATUS[k]} (${counts[k]||0})</button>`).join('')}
   </div>`;
   const body = list.length ? list.map(o=>{
     const items = (o.items||[]).map(i=>`${esc(i.n)} · ${i.w} جم × ${i.q}`).join('<br>');
     const aff = o.aff_person ? `<div class="muted" style="margin-top:6px">كود: ${esc(o.aff_code)} — ${esc(o.aff_person)} · ${o.aff_pct==null?'<b style="color:#b3261e">العمولة مش محددة للكود ده</b>':'عمولة '+show(o.aff_commission)+' ج.م ('+show(o.aff_pct)+'%)'}</div>` : '';
-    return `<div class="card">
+    return `<div class="card" id="ord-${esc(o.id)}">
       <div class="ord-h">
         <span class="ord-code">${esc(o.code)}</span>
         <span class="tag ${o.status}">${STATUS[o.status]||o.status}</span>
@@ -282,6 +385,11 @@ function renderOrders(){
     </div>`;
   }).join('') : '<div class="empty">مفيش طلبات في القسم ده.</div>';
   $('view').innerHTML = filters + body;
+
+  const nOn = document.getElementById('ntfOn'), nTest = document.getElementById('ntfTest');
+  if (nOn) nOn.addEventListener('click', askNotify);
+  if (nTest) nTest.addEventListener('click', testNotify);
+  paintNtf();
 
   document.querySelectorAll('[data-of]').forEach(b=>b.addEventListener('click', ()=>{ orderFilter = b.dataset.of; renderOrders(); }));
   document.querySelectorAll('[data-os]').forEach(b=>b.addEventListener('click', async ()=>{
@@ -612,8 +720,11 @@ function askInstall(){
 ['instBtn','instBtn2'].forEach(id=>{ const b = $(id); if (b) b.addEventListener('click', askInstall); });
 paintInstall();
 if ('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message', e=>{
+    if (e.data && e.data.type === 'openOrder') focusOrder(e.data.id);
+  });
   try{
-    navigator.serviceWorker.register('admin-sw.js', { scope: './admin.html' })
+    navigator.serviceWorker.register('admin-sw.js?v=2', { scope: './admin.html' })
       .then(r=>{ window.__swScope = r.scope; })
       .catch(()=>{ navigator.serviceWorker.register('admin-sw.js').catch(()=>{}); });
   }catch(e){}
