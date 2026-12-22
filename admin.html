@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>إدارة غزالة</title>
 <link rel="icon" href="site-mark.webp">
+<meta name="theme-color" content="#1b1a18">
+<link rel="manifest" href="admin-manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
@@ -103,9 +105,19 @@ a{color:inherit;text-decoration:none}
 .govrow b{font-size:13.5px;font-weight:600}
 .govrow input{width:92px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;text-align:center;font-size:13.5px;background:#fff}
 .govrow input:focus{outline:2px solid rgba(176,138,76,.35);border-color:var(--gold)}
+.inst{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:5px;
+  height:29px;padding:0 12px;border-radius:999px;background:linear-gradient(135deg,#e8cd8e,#b88a3e);color:#1a1208;
+  font-size:11.5px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.inst.on{display:inline-flex}
+.inst svg{width:13px;height:13px}
 </style>
 </head>
 <body>
+
+<button class="inst" type="button" id="instBtn" aria-label="ثبّت لوحة الإدارة">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5m0 0 3.8-3.8M12 14l-3.8-3.8M5 19.5h14"/></svg>
+  <span>ثبّت الإدارة</span>
+</button>
 
 <!-- login -->
 <div class="login" id="login">
@@ -546,6 +558,39 @@ function openModal(title, html){
 }
 function closeModal(){ $('modal').hidden = true; $('modalBody').innerHTML=''; document.body.style.overflow=''; }
 $('modalX').addEventListener('click', closeModal);
+
+/* ---------- install the admin as its own app ---------- */
+let installEvt = null;
+function standalone(){
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+function canInstall(){ return !standalone() && (!!installEvt || /iphone|ipad|ipod/i.test(navigator.userAgent)); }
+function paintInstall(){
+  const b = $('instBtn');
+  if (b) b.classList.toggle('on', canInstall());
+}
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); installEvt = e; window.__bip = true; paintInstall();
+});
+window.addEventListener('appinstalled', ()=>{ installEvt = null; paintInstall(); });
+$('instBtn').addEventListener('click', ()=>{
+  if (installEvt){
+    installEvt.prompt();
+    installEvt.userChoice && installEvt.userChoice.then(()=>{ installEvt = null; paintInstall(); }).catch(()=>{});
+    return;
+  }
+  openModal('ثبّت لوحة الإدارة', `
+    <p style="font-size:13.5px;line-height:2.1">من سفاري: دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق)، وبعدين <b>إضافة إلى الشاشة الرئيسية</b>.</p>
+    <p class="hint" style="margin-top:8px">هتلاقي «إدارة غزالة» على شاشتك زي أي تطبيق، وبتفتح على اللوحة على طول.</p>`);
+});
+paintInstall();
+if ('serviceWorker' in navigator){
+  try{
+    navigator.serviceWorker.register('admin-sw.js', { scope: './admin.html' })
+      .then(r=>{ window.__swScope = r.scope; })
+      .catch(()=>{ navigator.serviceWorker.register('admin-sw.js').catch(()=>{}); });
+  }catch(e){}
+}
 </script>
 </body>
 </html>
