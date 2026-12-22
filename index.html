@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700&family=Amiri:wght@700&family=Cormorant+Garamond:wght@300;400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700&family=Amiri:wght@700&family=Cormorant+Garamond:wght@300;400&family=Playfair+Display:wght@600;700&family=Marcellus&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#ffffff;
@@ -60,6 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   display:flex;align-items:center;justify-content:center;
 }
 .brand img{height:33px;width:auto;object-fit:contain}
+.brand img.wm{height:37px}
 .ic-group{display:flex;align-items:center;gap:2px}
 .cart-ic{position:relative}
 .cbadge{
@@ -205,6 +206,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .origin{margin-top:3px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5}
 .price{margin-top:6px;text-align:center;font-size:15px;font-weight:700;letter-spacing:.01em}
 .price b{font-size:17px;font-weight:800}
+.hero-word{font-family:'Marcellus',Georgia,serif;font-size:29px;line-height:1;letter-spacing:.18em;
+  text-indent:.18em;text-align:center;color:#c9a35e;padding:20px 0 2px}
+.price{font-weight:500;letter-spacing:.02em}
+.price b{font-weight:600;font-size:18px}
+.ci-p,.pnum{font-weight:600}
 .chips{display:flex;gap:4px;justify-content:center;margin-top:9px}
 .cb{
   flex:1 1 0;padding:6px 0;border-radius:4px;border:1px solid var(--line);background:var(--panel);
@@ -475,6 +481,9 @@ body{padding-bottom:66px}
   -webkit-mask:url(site-mark.webp) center/contain no-repeat;
   mask:url(site-mark.webp) center/contain no-repeat;
   animation:shineSweep .82s 1.2s ease-in-out both}
+.splash-wordimg{margin-top:16px;width:216px;max-width:76%;height:auto;display:block;opacity:0;
+  filter:drop-shadow(0 6px 20px rgba(200,161,90,.18));
+  animation:wordIn .6s cubic-bezier(.2,.7,.2,1) 1.3s forwards}
 .splash-word{margin-top:10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;
   font-size:23px;line-height:1;letter-spacing:.24em;text-indent:.24em;opacity:0;
   background-image:linear-gradient(105deg,#a8792e 0%,#d9bb84 35%,#fff6dd 50%,#d9bb84 65%,#a8792e 100%);
@@ -496,7 +505,7 @@ body{padding-bottom:66px}
   <div class="splash-in">
     <canvas id="dust" aria-hidden="true"></canvas>
     <div class="splash-mark"><img src="site-mark.webp" alt=""><span class="shine"></span></div>
-    <div class="splash-word">Gazelle</div>
+    <img class="splash-wordimg" src="gz-wordmark.webp" alt="غزالة">
   </div>
 </div>
 
@@ -505,7 +514,7 @@ body{padding-bottom:66px}
   <button class="ic" type="button" id="hbtn" aria-label="القائمة">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
-  <a class="brand" href="#top" aria-label="بن غزالة"><img src="site-logo.webp" alt="بن غزالة"></a>
+  <a class="brand" href="#top" aria-label="غزالة"><img class="wm" src="gz-wordmark.webp" alt="غزالة"></a>
   <div class="ic-group">
     <button class="inst" type="button" id="instBtn" aria-label="ثبّت التطبيق">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5m0 0 3.8-3.8M12 14l-3.8-3.8M5 19.5h14"/></svg>
@@ -548,7 +557,6 @@ body{padding-bottom:66px}
   <img id="catheadImg" src="site-header.jpg" alt="">
   <video id="catheadVideo" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="site-header-poster.jpg" aria-hidden="true"><source src="site-header.mp4" type="video/mp4"></video>
   <div class="cathead-in">
-    <h1>بن غزالة</h1>
     <p class="crumb">الرئيسية ‹ المنيو ‹ <b>بن غزالة</b></p>
   </div>
 </section>
@@ -566,6 +574,8 @@ body{padding-bottom:66px}
   }catch(e){ oldHero(); }
 })();
 </script>
+
+<div class="hero-word">Gazelle</div>
 
 <!-- discover -->
 <section class="discover">
