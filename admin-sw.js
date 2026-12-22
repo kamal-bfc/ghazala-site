@@ -1,6 +1,6 @@
 /* إدارة غزالة — service worker خاص بلوحة الإدارة.
    سكوبه محدود على admin.html، فمش بيتعارض مع service worker الموقع. */
-const CACHE = 'ghazala-admin-v1';
+const CACHE = 'ghazala-admin-v2';
 const SHELL = ['./admin.html', './site-logo.webp', './icon-admin-192.png'];
 
 self.addEventListener('install', e=>{
@@ -22,4 +22,36 @@ self.addEventListener('fetch', e=>{
     return;
   }
   e.respondWith(fetch(req).catch(()=>caches.match(req)));
+});
+
+/* ---------- إشعارات الطلبات ---------- */
+self.addEventListener('message', e=>{
+  const d = e.data || {};
+  if (d.type !== 'notify') return;
+  e.waitUntil(self.registration.showNotification(d.title || 'أوردر جديد', {
+    body: d.body || '',
+    icon: './icon-admin-192.png',
+    badge: './icon-admin-192.png',
+    tag: d.tag || 'gz-order',
+    vibrate: [180, 90, 180],
+    data: { url: d.url || './admin.html', orderId: d.orderId || null }
+  }));
+});
+
+self.addEventListener('notificationclick', e=>{
+  const d = e.notification.data || {};
+  e.notification.close();
+  const target = d.url || './admin.html';
+  e.waitUntil((async ()=>{
+    const all = await self.clients.matchAll({ type:'window', includeUncontrolled:true });
+    for (const c of all){
+      if (c.url.indexOf('admin.html') !== -1){
+        try{ c.postMessage({ type:'openOrder', id: d.orderId }); }catch(err){}
+        try{ await c.focus(); }catch(err){}
+        return;
+      }
+    }
+    const w = await self.clients.openWindow(target);
+    return w;
+  })());
 });
