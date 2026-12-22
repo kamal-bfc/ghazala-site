@@ -109,6 +109,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- category header ---------- */
 .cathead{position:relative;overflow:hidden;background:#1c1712}
 .cathead img{width:100%;height:224px;object-fit:cover;object-position:50% 45%}
+.cathead video{position:absolute;inset:0;width:100%;height:224px;object-fit:cover;object-position:50% 45%;display:block;pointer-events:none;background:#1c1712}
 .cathead-in{
   position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
   align-items:flex-start;text-align:right;padding:0 18px 14px;
@@ -544,12 +545,27 @@ body{padding-bottom:66px}
 
 <!-- category header -->
 <section class="cathead">
-  <img src="site-header.jpg" alt="">
+  <img id="catheadImg" src="site-header.jpg" alt="">
+  <video id="catheadVideo" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="site-header-poster.jpg" aria-hidden="true"><source src="site-header.mp4" type="video/mp4"></video>
   <div class="cathead-in">
     <h1>بن غزالة</h1>
     <p class="crumb">الرئيسية ‹ المنيو ‹ <b>بن غزالة</b></p>
   </div>
 </section>
+<script>
+(function(){
+  var v=document.getElementById('catheadVideo');
+  if(!v) return;
+  function oldHero(){ v.style.display='none'; }
+  v.addEventListener('error', oldHero, true);
+  var s=v.querySelector('source');
+  if(s) s.addEventListener('error', oldHero);
+  try{
+    var p=v.play();
+    if(p && p.catch) p.catch(oldHero);
+  }catch(e){ oldHero(); }
+})();
+</script>
 
 <!-- discover -->
 <section class="discover">
