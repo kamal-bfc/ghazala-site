@@ -625,10 +625,6 @@ body{padding-bottom:66px}
 </nav>
 
 <!-- cart bar + sheets -->
-<div class="cbar" id="cbar">
-  <button class="cbar-l" type="button" id="cbarView" aria-label="اعرض السلة"><b id="cbarN">0 صنف</b><span id="cbarT">0 ج.م</span></button>
-  <button class="cbar-b" type="button" id="cbarGo">اطلب</button>
-</div>
 
 <div class="shwrap" id="shwrap" hidden>
   <div class="shbd" id="shbd"></div>
@@ -640,7 +636,7 @@ body{padding-bottom:66px}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="gz-db.js?v=3"></script>
+<script src="gz-db.js?v=4"></script>
 <script>
 /* ---- رقم الواتساب: سيبه فاضي لحد ما يدينا الرقم ---- */
 const WA = '';
@@ -683,6 +679,8 @@ document.getElementById('tiles').innerHTML = GROUPS.map(g=>
 const grid = document.getElementById('grid');
 const fcount = document.getElementById('fcount');
 const fclear = document.getElementById('fclear');
+
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const norm = t => (t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
 
@@ -823,11 +821,7 @@ function cartDisc(){ return appliedCode ? money(cartSub()*appliedCode.discount_p
 function cartTotal(){ const t = money(cartSub()-cartDisc()); return t < 0 ? 0 : t; }
 
 function paintBar(){
-  const bar = document.getElementById('cbar');
   const n = cartCount();
-  bar.classList.toggle('on', n > 0);
-  document.getElementById('cbarN').textContent = n === 1 ? 'صنف واحد' : (n === 2 ? 'صنفين' : n + ' أصناف');
-  document.getElementById('cbarT').textContent = show(cartTotal()) + ' ج.م';
   const bd = document.getElementById('hbadge');
   if (bd){ bd.hidden = n === 0; bd.textContent = n; }
   const nb = document.getElementById('nbadge');
@@ -1027,11 +1021,7 @@ function locate(){
     if (SHOP && SHOP.lat != null) DLV.km = haversine(Number(SHOP.lat), Number(SHOP.lng), lat, lng);
     const w = await whereAmI(lat,lng);
     DLV.place = w.city || '';
-    if (w.gov){
-      DLV.gov = w.gov;
-      const sel = document.getElementById('ckGov');
-      if (sel) sel.value = w.gov;
-    }
+    if (w.gov) DLV.gov = w.gov;
     DLV.state = 'ok';
     paintDelivery();
   }, ()=>{ DLV.state = 'denied'; paintDelivery(); },
@@ -1053,54 +1043,74 @@ function paintDelivery(){
     if (!DLV.gov) html += '<br>مقدرناش نحدد المحافظة — اختارها من القائمة.';
   } else if (DLV.state === 'denied'){
     cls = 'warn';
-    html = 'الموقع مش متاح دلوقتي. اختار محافظتك من القائمة، أو دوس «حدد موقعي» تاني.';
+    html = '<b>محتاجين موقعك عشان نحسب التوصيل.</b><br>دوس «حدد موقعي» واسمح للمتصفح بالموقع — من غير الموقع التوصيل بيتحدد بالتليفون.';
   } else {
     html = 'بنحدد موقعك تلقائي عشان نحسب التوصيل.';
   }
   box.className = 'locbox' + (cls ? ' ' + cls : '');
   box.innerHTML = html;
 
-  const sel = document.getElementById('ckGov');
-  const gov = (sel && sel.value) || DLV.gov || '';
-  const price = deliveryFor(gov);
-  const dl = document.getElementById('ckDlv');
-  if (dl) dl.innerHTML = price == null ? (gov ? 'بيتحدد — هنكلمك' : 'اختار المحافظة') : show(price) + ' ج.م';
-  const due = document.getElementById('ckDue');
-  if (due) due.textContent = show(money(cartTotal() + (price || 0))) + ' ج.م';
-  const btn = document.getElementById('ckSend');
-  if (btn && !btn.disabled) btn.textContent = 'تأكيد الطلب · ' + show(money(cartTotal() + (price || 0))) + ' ج.م';
+  paintTotals();
 }
 
 /* ---------- checkout view ---------- */
+/* what the customer typed lives here, so a repaint can never wipe it.
+   الاسم والرقم والعنوان بيتحفظوا على الموبايل بس، ومش بيتبعتوا للداتابيز غير مع الطلب. */
+const CK_KEY = 'gz_ck';
+const CK = (function(){
+  const base = {name:'', phone:'', addr:'', note:''};
+  try{ return Object.assign(base, JSON.parse(localStorage.getItem(CK_KEY) || '{}')); }catch(e){ return base; }
+})();
+function saveCK(){
+  try{ localStorage.setItem(CK_KEY, JSON.stringify({name:CK.name, phone:CK.phone, addr:CK.addr})); }catch(e){}
+}
+
+function paintTotals(){
+  const sub = cartSub(), disc = cartDisc();
+  const price = deliveryFor(DLV.gov);
+  const due = money(sub - disc + (price || 0));
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  set('ckSub', show(sub) + ' ج.م');
+  set('ckDlv', price == null ? 'بيتحدد — هنكلمك' : show(price) + ' ج.م');
+  set('ckDue', show(due) + ' ج.م');
+  const drow = document.getElementById('ckDiscRow');
+  if (drow) drow.style.display = appliedCode ? 'flex' : 'none';
+  set('ckDiscLbl', appliedCode ? `خصم ${appliedCode.discount_pct}% (${appliedCode.person})` : '');
+  set('ckDiscVal', '−' + show(disc) + ' ج.م');
+  const btn = document.getElementById('ckSend');
+  if (btn && !btn.disabled) btn.textContent = 'تأكيد الطلب · ' + show(due) + ' ج.م';
+}
+
 function checkoutView(){
   if (!cart.length){ cartView(); return; }
-  const disc = appliedCode ? `
-    <div class="tot disc"><span>خصم ${appliedCode.discount_pct}% (${appliedCode.person})</span><b>−${show(cartDisc())} ج.م</b></div>` : '';
-  const gov = DLV.gov || '';
   const body = `
     <div class="err" id="ckErr" hidden></div>
-    <div class="fld"><label>الاسم</label><input id="ckName" type="text" autocomplete="name" placeholder="اسمك"></div>
-    <div class="fld"><label>رقم الموبايل</label><input id="ckPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
-    <div class="fld"><label>المحافظة</label><select id="ckGov"><option value="">اختار المحافظة</option>${GOVS.map(g=>`<option value="${g}"${g===gov?' selected':''}>${g}</option>`).join('')}</select></div>
-    <div class="fld"><label>العنوان بالتفصيل</label><textarea id="ckAddr" placeholder="المنطقة، الشارع، رقم العمارة، الدور"></textarea></div>
+    <div class="fld"><label>الاسم</label><input id="ckName" type="text" autocomplete="name" placeholder="اسمك" value="${esc(CK.name)}"></div>
+    <div class="fld"><label>رقم الموبايل</label><input id="ckPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="${esc(CK.phone)}"></div>
+    <div class="fld"><label>العنوان بالتفصيل</label><textarea id="ckAddr" placeholder="المنطقة، الشارع، رقم العمارة، الدور">${esc(CK.addr)}</textarea></div>
     <div class="fld"><label>موقعك</label>
       <div class="locbox" id="ckLoc"></div>
-      <div class="locrow"><button type="button" id="ckLocBtn">حدد موقعي تلقائي</button></div>
+      <div class="locrow"><button type="button" id="ckLocBtn">حدد موقعي</button></div>
     </div>
-    <div class="fld"><label>ملاحظات (اختياري)</label><input id="ckNote" type="text" placeholder="أي حاجة تحب تقولها"></div>
+    <div class="fld"><label>ملاحظات (اختياري)</label><input id="ckNote" type="text" placeholder="أي حاجة تحب تقولها" value="${esc(CK.note)}"></div>
     <div class="fld"><label>كود خصم (اختياري)</label>
       <div class="coderow"><input id="ckCode" type="text" placeholder="اكتب الكود" value="${appliedCode?appliedCode.code:''}">
       <button type="button" id="ckApply">تطبيق</button></div>
     </div>
-    <div class="tot"><span>الأصناف</span><b>${show(cartSub())} ج.م</b></div>
-    ${disc}
+    <div class="tot"><span>الأصناف</span><b id="ckSub">${show(cartSub())} ج.م</b></div>
+    <div class="tot disc" id="ckDiscRow" style="display:${appliedCode?'flex':'none'}"><span id="ckDiscLbl"></span><b id="ckDiscVal"></b></div>
     <div class="tot"><span>التوصيل</span><b id="ckDlv">—</b></div>
     <div class="tot big"><span>المطلوب دفعه</span><b id="ckDue">${show(cartTotal())} ج.م</b></div>
     <p style="font-size:11px;color:var(--muted);margin-top:8px">الدفع كاش عند الاستلام. هنكلمك على الرقم اللي فوق لتأكيد الطلب.</p>`;
   openSheet('إتمام الطلب', body, `<button class="btn" type="button" id="ckSend">تأكيد الطلب · ${show(cartTotal())} ج.م</button>`);
-  const sel = document.getElementById('ckGov');
-  sel.addEventListener('change', ()=>{ DLV.gov = sel.value || null; paintDelivery(); });
+  ['ckName','ckPhone','ckAddr','ckNote'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    const k = id === 'ckName' ? 'name' : id === 'ckPhone' ? 'phone' : id === 'ckAddr' ? 'addr' : 'note';
+    el.addEventListener('input', ()=>{ CK[k] = el.value; if (k !== 'note') saveCK(); });
+  });
   document.getElementById('ckLocBtn').addEventListener('click', locate);
+  paintTotals();
   paintDelivery();
   if (DLV.state === 'idle') locate();
 }
@@ -1161,7 +1171,7 @@ shBody.addEventListener('click', async e=>{
     const el = document.getElementById('ckCode');
     const code = (el.value||'').trim();
     const box = document.getElementById('ckErr');
-    if (!code){ appliedCode = null; checkoutView(); return; }
+    if (!code){ appliedCode = null; paintTotals(); return; }
     try{
       const r = await fetch(GZ.BASE + '/rest/v1/rpc/ghazala_check_code', {
         method:'POST',
@@ -1171,10 +1181,11 @@ shBody.addEventListener('click', async e=>{
       const d = await r.json().catch(()=>null);
       const row = Array.isArray(d) ? d[0] : d;
       if (!r.ok || !row) throw new Error('الكود مش مظبوط');
-      if (!row.ok){ appliedCode = null; box.hidden = false; box.textContent = row.msg || 'الكود مش مظبوط'; return; }
+      if (!row.ok){ appliedCode = null; paintTotals(); box.hidden = false; box.textContent = row.msg || 'الكود مش مظبوط'; return; }
       appliedCode = { code, discount_pct: Number(row.discount_pct), person: row.person };
-      checkoutView();
-      toast('الخصم اتطبق');
+      box.hidden = true;
+      paintTotals();
+      toast('الخصم اتطبق: ' + appliedCode.discount_pct + '%');
     }catch(err){
       appliedCode = null; box.hidden = false; box.textContent = err.message || 'الكود مش مظبوط';
     }
@@ -1187,22 +1198,27 @@ shFoot.addEventListener('click', async e=>{
   if (e.target.closest('#ckSend')){
     const btn = e.target.closest('#ckSend');
     const box = document.getElementById('ckErr');
-    const name = (document.getElementById('ckName').value||'').trim();
-    const phone = (document.getElementById('ckPhone').value||'').trim();
-    const addr = (document.getElementById('ckAddr').value||'').trim();
-    const note = (document.getElementById('ckNote').value||'').trim();
-    const codeEl = document.getElementById('ckCode');
-    const code = (codeEl && codeEl.value || '').trim();
-    const fail = m => { box.hidden = false; box.textContent = m; box.scrollIntoView({block:'nearest'}); };
-    if (name.length < 2) return fail('اكتب اسمك');
-    if (phone.replace(/\D/g,'').length < 8) return fail('اكتب رقم موبايل صح');
+    const gv = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+    CK.name = (gv('ckName')||'').trim(); CK.phone = (gv('ckPhone')||'').trim();
+    CK.addr = (gv('ckAddr')||'').trim(); CK.note = (gv('ckNote')||'').trim();
+    saveCK();
+    const name = CK.name, phone = CK.phone, addr = CK.addr, note = CK.note;
+    const code = (gv('ckCode')||'').trim();
+    const fail = (m, id) => {
+      box.hidden = false; box.textContent = m;
+      const f = document.getElementById(id);
+      if (f){ f.focus(); f.scrollIntoView({block:'center'}); }
+      else box.scrollIntoView({block:'nearest'});
+    };
+    if (name.length < 2) return fail('اكتب اسمك', 'ckName');
+    if (phone.replace(/\D/g,'').length < 8) return fail('اكتب رقم موبايل صح', 'ckPhone');
     if (!cart.length) return fail('السلة فاضية');
 
     btn.disabled = true; btn.textContent = 'بنحفظ الطلب…';
     box.hidden = true;
     try{
       const items = cart.map(i=>({ n: i.n, w: i.w, p: i.price, q: i.qty, r: i.roast || '', c: !!i.card }));
-      const gov = (document.getElementById('ckGov') && document.getElementById('ckGov').value) || DLV.gov || '';
+      const gov = DLV.gov || '';
       const dlv = deliveryFor(gov);
       const o = await GZ.placeOrder({ name, phone, address: addr, note, items, subtotal: cartSub(), code,
         delivery: dlv == null ? 0 : dlv, gov, km: DLV.km, loc: DLV.loc });
@@ -1237,8 +1253,6 @@ shFoot.addEventListener('click', e=>{
   closeSheet();
 });
 
-document.getElementById('cbarView').addEventListener('click', cartView);
-document.getElementById('cbarGo').addEventListener('click', checkoutView);
 document.getElementById('hcart').addEventListener('click', cartView);
 
 /* add-to-cart from a card */
@@ -1405,7 +1419,7 @@ document.querySelectorAll('.bnav [data-tab]').forEach(b=>{
 document.getElementById('navCart').addEventListener('click', cartView);
 
 paintInstall();
-if ('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js?v=3').catch(()=>{}); }catch(e){} }
+if ('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js?v=4').catch(()=>{}); }catch(e){} }
 
 paintBar();
 loadData();
