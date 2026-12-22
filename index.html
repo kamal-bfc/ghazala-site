@@ -540,7 +540,7 @@ body{padding-bottom:66px}
 <section class="about" id="about">
   <div class="about-in">
     <h2>عن غزالة</h2>
-    <p>غزالة بن. خمس تحميصات وطرق تحضير مختلفة — سادة وشرقي، محوج، تركي، إسبريسو، وفرنساوي — كل واحد ليه مقاس كيس يناسبه: 50 جم للتجربة والاستعمال اليومي، ولحد 250 جم للبيت أو للمحل.</p>
+    <p>غزالة بن. كل كيس ليه بنه وتحويصته — إسبريسو، فرنساوي بالحليب والكريمة، توليفة مدموجة بالحبهان، قهوة بالبندق، وقهوة بالجنسنج الكوري الأحمر — وأربع أوزان لكل كيس: 50 جم للتجربة، ولحد 250 جم للبيت أو للمحل.</p>
     <p><span class="slot">سطر عن غزالة — يُضاف</span></p>
   </div>
 </section>
@@ -636,32 +636,24 @@ body{padding-bottom:66px}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="gz-db.js?v=4"></script>
+<script src="gz-db.js?v=5"></script>
 <script>
 /* ---- رقم الواتساب: سيبه فاضي لحد ما يدينا الرقم ---- */
 const WA = '';
 
 const W = [50,100,200,250];
 const GROUPS = [
-  {id:'saada',   name:'سادة وشرقي', shot:'site-bag-black.jpg'},
-  {id:'mhawag',  name:'محوج',       shot:'site-bag-red.jpg'},
-  {id:'turki',   name:'تركي',       shot:'site-bag-gold.jpg'},
-  {id:'espresso',name:'إسبريسو',    shot:'site-bag-black.jpg'},
-  {id:'french',  name:'فرنساوي',    shot:'site-bag-white.jpg'}
+  {id:'espresso', name:'إسبريسو',      shot:'p-espresso.jpg'},
+  {id:'french',   name:'فرنساوي',      shot:'p-french.jpg'},
+  {id:'mhawag',   name:'بالحبهان',     shot:'p-cardamom.jpg'},
+  {id:'flavour',  name:'قهوة بنكهات',  shot:'p-hazelnut.jpg'}
 ];
 const P_BUILTIN = [
-  {g:'saada', n:'سبسيال سادة', o:'أرابيكا 100%', roast:'وسط', card:false, p:[35,70,140,175], img:'site-bag-black.jpg'},
-  {g:'saada', n:'ميلانج سادة', o:'أرابيكا جبلي', roast:'غامق', card:false, p:[38,76,152,190], img:'site-bag-red.jpg'},
-  {g:'saada', n:'سادة فاتح', o:'أرابيكا 100%', roast:'فاتح', card:false, p:[44,87.5,175,219], img:'site-bag-white.jpg'},
-  {g:'saada', n:'شرقي سادة فاتح', o:'أرابيكا وروبوستا', roast:'فاتح', card:false, p:[50.5,101,202,252.5], img:'site-bag-gold.jpg'},
-  {g:'saada', n:'شرقي سادة وسط', o:'أرابيكا وروبوستا', roast:'وسط', card:false, p:[50.5,101,202,252.5], img:'site-bag-black.jpg'},
-  {g:'mhawag',n:'شرقي فاتح محوج', o:'أرابيكا وروبوستا · حبهان', roast:'فاتح', card:true, p:[64,128,255.5,319.5], img:'site-bag-red.jpg'},
-  {g:'mhawag',n:'شرقي وسط محوج', o:'أرابيكا وروبوستا · حبهان', roast:'وسط', card:true, p:[64,128,255.5,319.5], img:'site-bag-gold.jpg'},
-  {g:'turki', n:'تركي فاتح مع هيل', o:'أرابيكا وروبوستا · هيل', roast:'فاتح', card:true, p:[55,110,220.5,275.5], img:'site-bag-gold.jpg'},
-  {g:'espresso',n:'إسبريسو كلاسيكية', o:'أرابيكا 100%', roast:'وسط', card:false, p:[63.5,127,254,317.5], img:'site-bag-black.jpg'},
-  {g:'espresso',n:'إسبريسو لونجو', o:'أرابيكا 100%', roast:'غامق', card:false, p:[63.5,127,254,317.5], img:'site-bag-red.jpg'},
-  {g:'espresso',n:'إسبريسو أوتنتيكا', o:'أرابيكا 100%', roast:'وسط', card:false, p:[63.5,127,254,317.5], img:'site-bag-white.jpg'},
-  {g:'french',n:'فرنساوي', o:'أرابيكا وروبوستا', roast:'غامق', card:false, p:[60,120,240,300], img:'site-bag-white.jpg'}
+  {g:'espresso', n:'بن إسبريسو',                  o:'أرابيكا 70% · روبوستا 30%', roast:'غامق', card:false, p:[63.5,127,254,317.5], img:'p-espresso.jpg'},
+  {g:'french',   n:'قهوة فرنساوي بالحليب والكريمة', o:'أرابيكا وروبوستا · حليب وكريمة', roast:'غامق', card:false, p:[60,120,240,300], img:'p-french.jpg'},
+  {g:'mhawag',   n:'توليفة مدموجة بالحبهان',        o:'أرابيكا وروبوستا · حبهان', roast:'وسط', card:true,  p:[64,128,255.5,319.5], img:'p-cardamom.jpg'},
+  {g:'flavour',  n:'قهوة بالبندق',                 o:'أرابيكا · بندق', roast:'وسط', card:false, p:[70,140,280,350], img:'p-hazelnut.jpg'},
+  {g:'flavour',  n:'قهوة بالجنسنج الكوري الأحمر',   o:'أرابيكا · جنسنج كوري أحمر', roast:'وسط', card:false, p:[70,140,280,350], img:'p-ginseng.jpg'}
 ];
 
 let P = P_BUILTIN.slice();
@@ -785,9 +777,14 @@ document.getElementById('dnav').insertAdjacentHTML('beforeend',
   GROUPS.map(g=>`<button type="button" data-cat="${g.id}">${g.name}</button>`).join(''));
 const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
 function setDrawer(open){
+  const was = drawer.classList.contains('open');
   drawer.classList.toggle('open', open);
   drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
   scrim.hidden = !open;
+  try{
+    if (open && !was) history.pushState({gz:'drawer'}, '');
+    else if (!open && was && history.state && history.state.gz === 'drawer') history.back();
+  }catch(e){}
 }
 document.getElementById('hbtn').addEventListener('click', ()=>setDrawer(true));
 document.getElementById('dclose').addEventListener('click', ()=>setDrawer(false));
@@ -927,11 +924,23 @@ const shwrap = document.getElementById('shwrap');
 const shTitle = document.getElementById('shTitle');
 const shBody  = document.getElementById('shBody');
 const shFoot  = document.getElementById('shFoot');
+function realClose(){
+  shwrap.hidden = true; shBody.innerHTML=''; shFoot.innerHTML=''; document.body.style.overflow='';
+}
 function openSheet(title, body, foot){
   shTitle.textContent = title; shBody.innerHTML = body; shFoot.innerHTML = foot || '';
   shwrap.hidden = false; document.body.style.overflow = 'hidden';
+  try{ if (!(history.state && history.state.gz === 'sheet')) history.pushState({gz:'sheet'}, ''); }catch(e){}
 }
-function closeSheet(){ shwrap.hidden = true; shBody.innerHTML=''; shFoot.innerHTML=''; document.body.style.overflow=''; }
+/* back = step back inside the app, not out of it */
+function closeSheet(){
+  if (!shwrap.hidden && history.state && history.state.gz === 'sheet'){ history.back(); return; }
+  realClose();
+}
+window.addEventListener('popstate', ()=>{
+  if (!shwrap.hidden){ realClose(); return; }
+  if (drawer && drawer.classList.contains('open')) setDrawer(false);
+});
 document.getElementById('shX').addEventListener('click', closeSheet);
 document.getElementById('shbd').addEventListener('click', closeSheet);
 
@@ -1274,7 +1283,7 @@ async function loadData(){
         const ws = Array.isArray(r.weights) ? r.weights : [];
         const prices = W.map(w=>{ const f = ws.find(x=>Number(x.w)===w); return f ? Number(f.p) : null; });
         return { id:r.id, g:r.cat, n:r.name, o:r.origin||'', d:r.descr||'', roast:r.roast||'',
-                 card:!!r.cardamom, p:prices, img:r.photo||'site-bag-black.jpg', sold:!!r.sold_out };
+                 card:!!r.cardamom, p:prices, img:r.photo||'p-espresso.jpg', sold:!!r.sold_out };
       });
       render();
     }
@@ -1419,7 +1428,7 @@ document.querySelectorAll('.bnav [data-tab]').forEach(b=>{
 document.getElementById('navCart').addEventListener('click', cartView);
 
 paintInstall();
-if ('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js?v=4').catch(()=>{}); }catch(e){} }
+if ('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js?v=5').catch(()=>{}); }catch(e){} }
 
 paintBar();
 loadData();
