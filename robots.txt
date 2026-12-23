@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-sw.js
+
+Sitemap: https://kamal-bfc.github.io/ghazala-site/sitemap.xml
